@@ -1,0 +1,101 @@
+import brownShawl from "./Shwl/Brown1.jpeg";
+import classicBrownShawl from "./Shwl/Brown2.jpeg";
+import redShawl from "./Shwl/Red1.jpeg";
+import maroonShawl from "./Shwl/Red2.jpeg";
+import greyShawl from "./Shwl/WhatsApp Image 2026-12-18 at 7.51.17 PM.jpeg";
+import whiteShawl from "./Shwl/White1.jpeg";
+import offWhiteShawl from "./Shwl/White2.jpeg";
+import ivoryShawl from "./Shwl/White3.jpeg";
+
+import flowerHandbag from "./Bag/bag1.jpeg";
+import roseHandbag from "./Bag/bag2.jpeg";
+
+import mintBowDress from "./sweater/WhatsApp Image 2026-12-18 at 7.51.33 PM.jpeg";
+import bowEmbroideredFrock from "./sweater/WhatsApp Image 2026-12-18 at 7.51.38 PM.jpeg";
+import pinkCrochetDressSet from "./sweater/WhatsApp Image 2026-12-18 at 7.51.39 PM.jpeg";
+import pinkCrochetPartySet from "./sweater/WhatsApp Image 2026-12-18 at 7.51.40 PM.jpeg";
+import redFloralBabyDress from "./sweater/WhatsApp Image 2026-12-18 at 7.51.41 PM.jpeg";
+import redRoseBabyDressSet from "./sweater/WhatsApp Image 2026-12-18 at 7.51.42 PM.jpeg";
+import floralRedCottonDress from "./sweater/WhatsApp Image 2026-12-18 at 7.51.44 PM.jpeg";
+import pinkCrochetCardiganSet from "./sweater/WhatsApp Image 2026-12-18 at 7.51.48 PM.jpeg";
+import greenDotCottonDress from "./sweater/WhatsApp Image 2026-12-18 at 7.51.49 PM.jpeg";
+import purpleRibbonDress from "./sweater/WhatsApp Image 2026-12-18 at 7.51.50 PM.jpeg";
+import handKnitWinterDressSet from "./sweater/WhatsApp Image 2026-12-18 at 7.51.53 PM.jpeg";
+import pinkLaceCrochetSet from "./sweater/WhatsApp Image 2026-12-18 at 7.51.54 PM (1).jpeg";
+import greenFloralBabyDress from "./sweater/WhatsApp Image 2026-12-18 at 7.51.54 PM (2).jpeg";
+import embroideredWinterDressSet from "./sweater/WhatsApp Image 2026-12-18 at 7.51.54 PM.jpeg";
+import redRosePartyDress from "./sweater/WhatsApp Image 2026-12-18 at 7.51.55 PM (1).jpeg";
+import greenDaisyCottonDress from "./sweater/WhatsApp Image 2026-12-18 at 7.51.55 PM (2).jpeg";
+
+import wallMirrors from "./Home Decor/WhatsApp Image 2026-12-19 at 1.15.21 PM.jpeg";
+import paintedTrays from "./Home Decor/WhatsApp Image 2026-12-19 at 1.15.22 PM (1).jpeg";
+import redCupSet from "./Home Decor/WhatsApp Image 2026-12-19 at 1.15.22 PM.jpeg";
+import wallShelf from "./Home Decor/WhatsApp Image 2026-12-19 at 1.15.23 PM.jpeg";
+import blackCupSet from "./Home Decor/WhatsApp Image 2026-12-19 at 1.15.24 PM (1).jpeg";
+import carvedTissueBox from "./Home Decor/WhatsApp Image 2026-12-19 at 1.15.24 PM.jpeg";
+import paintedTissueBox from "./Home Decor/WhatsApp Image 2026-12-19 at 1.16.00 PM.jpeg";
+import compartmentTray from "./Home Decor/WhatsApp Image 2026-12-19 at 1.16.01 PM.jpeg";
+
+import tealCardiganSet from "./Boy/boy1.jpg";
+import blueSweaterSet from "./Boy/boy2.jpg";
+import bearSweater from "./Boy/boy3.jpg";
+import navyBabySet from "./Boy/boy4 (1).png";
+import redBabySet from "./Boy/boy4 (2).png";
+
+import oliveMuffler from "./Muffler/images.jpg";
+import mintMuffler from "./Muffler/muffler2.jpg";
+import redPocketShawl from "./pocketshwl/img1.jpg";
+import sunflowerPocketShawl from "./pocketshwl/img1.png";
+import pearlBowPurses from "./purse/img1.png";
+import redBowPurse from "./purse/img2.png";
+import tasbihImage from "./tasbih/Tasbih.png";
+import tasbihVideo from "./Home Decor/WhatsApp Video 2026-12-18 at 7.51.56 PM (1).mp4";
+
+export const products = [
+  { id: 1, category: "shawls", sub: "Shawls", name: "Embroidered Traditional Shawl", price: 4500, image: brownShawl, tag: "Best seller" },
+  { id: 2, category: "shawls", sub: "Shawls", name: "Red Check Wool Shawl", price: 4200, image: redShawl },
+  { id: 3, category: "shawls", sub: "Shawls", name: "Grey Floral Border Shawl", price: 4300, image: greyShawl, tag: "New" },
+  { id: 4, category: "shawls", sub: "Shawls", name: "Maroon Embroidered Shawl", price: 4700, image: maroonShawl },
+  { id: 5, category: "shawls", sub: "Shawls", name: "Classic Brown Shawl", price: 4000, image: classicBrownShawl },
+  { id: 6, category: "shawls", sub: "Shawls", name: "White Embroidered Shawl", price: 2200, image: whiteShawl },
+  { id: 7, category: "shawls", sub: "Shawls", name: "Ivory Shawl with Woven Border", price: 2400, image: ivoryShawl },
+  { id: 8, category: "shawls", sub: "Shawls", name: "Off-White Shawl with Woven Border", price: 2300, image: offWhiteShawl },
+  { id: 9, category: "handbags", sub: "Handbags", name: "Flower Decoration Handbag", price: 3200, image: flowerHandbag, tag: "New" },
+  { id: 10, category: "handbags", sub: "Handbags", name: "Red Rose Round Bag", price: 3500, image: roseHandbag, tag: "Best seller" },
+  { id: 11, category: "girls", sub: "Dresses", name: "Mint Bow Party Dress", price: 4200, image: mintBowDress },
+  { id: 12, category: "girls", sub: "Dresses", name: "Bow Embroidered Frock", price: 3800, image: bowEmbroideredFrock, tag: "New" },
+  { id: 13, category: "girls", sub: "Sets", name: "Pink Crochet Dress Set", price: 3900, image: pinkCrochetDressSet },
+  { id: 14, category: "girls", sub: "Sets", name: "Pink Crochet Party Set", price: 4100, image: pinkCrochetPartySet },
+  { id: 15, category: "girls", sub: "Dresses", name: "Red Floral Baby Dress", price: 3600, image: redFloralBabyDress },
+  { id: 16, category: "girls", sub: "Sets", name: "Red Rose Baby Dress Set", price: 4400, image: redRoseBabyDressSet },
+  { id: 17, category: "girls", sub: "Dresses", name: "Floral Red Cotton Dress", price: 3700, image: floralRedCottonDress },
+  { id: 18, category: "knitwear", sub: "Cardigans", name: "Pink Crochet Cardigan Set", price: 5200, image: pinkCrochetCardiganSet, tag: "Best seller" },
+  { id: 19, category: "girls", sub: "Dresses", name: "Green Dot Cotton Dress", price: 4000, image: greenDotCottonDress },
+  { id: 20, category: "girls", sub: "Sets", name: "Purple Ribbon Party Set", price: 4600, image: purpleRibbonDress },
+  { id: 21, category: "knitwear", sub: "Sets", name: "Hand Knit Winter Dress Set", price: 5500, image: handKnitWinterDressSet },
+  { id: 22, category: "girls", sub: "Sets", name: "Pink Lace Crochet Set", price: 4300, image: pinkLaceCrochetSet },
+  { id: 23, category: "girls", sub: "Dresses", name: "Green Floral Baby Dress", price: 3900, image: greenFloralBabyDress },
+  { id: 24, category: "girls", sub: "Sets", name: "Embroidered Winter Dress Set", price: 4800, image: embroideredWinterDressSet },
+  { id: 25, category: "girls", sub: "Dresses", name: "Red Rose Party Dress", price: 4200, image: redRosePartyDress },
+  { id: 26, category: "girls", sub: "Dresses", name: "Green Daisy Cotton Dress", price: 4000, image: greenDaisyCottonDress },
+  { id: 27, category: "boys", sub: "Sets", name: "Teal Knit Cardigan and Hat", image: tealCardiganSet },
+  { id: 28, category: "boys", sub: "Sets", name: "Blue Knit Sweater and Hat", image: blueSweaterSet },
+  { id: 29, category: "boys", sub: "Sweaters", name: "Navy Bear Knit Sweater", image: bearSweater },
+  { id: 30, category: "boys", sub: "Sets", name: "Navy and Cream Knit Baby Set", image: navyBabySet },
+  { id: 31, category: "boys", sub: "Sets", name: "Red and White Knit Baby Set", image: redBabySet },
+  { id: 32, category: "kitchen", sub: "Home Decor", name: "Decorative Wall Mirrors", image: wallMirrors },
+  { id: 33, category: "kitchen", sub: "Home Decor", name: "Painted Wooden Serving Trays", image: paintedTrays },
+  { id: 34, category: "kitchen", sub: "Home Decor", name: "Red Painted Cup Set", image: redCupSet },
+  { id: 35, category: "kitchen", sub: "Home Decor", name: "Painted Wooden Wall Shelf", image: wallShelf },
+  { id: 36, category: "kitchen", sub: "Home Decor", name: "Black Painted Jug and Cup Set", image: blackCupSet },
+  { id: 37, category: "kitchen", sub: "Home Decor", name: "Carved Wooden Tissue Box", image: carvedTissueBox },
+  { id: 38, category: "kitchen", sub: "Home Decor", name: "Painted Wooden Tissue Box", image: paintedTissueBox },
+  { id: 39, category: "kitchen", sub: "Home Decor", name: "Painted Wooden Compartment Tray", image: compartmentTray },
+  { id: 40, category: "mufflers", sub: "Mufflers", name: "Olive Woven Border Muffler", image: oliveMuffler },
+  { id: 41, category: "mufflers", sub: "Mufflers", name: "Mint and Ivory Fringed Muffler", image: mintMuffler },
+  { id: 42, category: "pocket-shawls", sub: "Pocket Shawls", name: "Red Crochet Pocket Shawl", image: redPocketShawl },
+  { id: 43, category: "pocket-shawls", sub: "Pocket Shawls", name: "Sunflower Crochet Pocket Shawl", image: sunflowerPocketShawl },
+  { id: 44, category: "purses", sub: "Purses", name: "Pink and Ivory Pearl-Handle Crochet Purses", image: pearlBowPurses },
+  { id: 45, category: "purses", sub: "Purses", name: "Black Crochet Purse with Red Bow", image: redBowPurse },
+  { id: 46, category: "tasbih", sub: "Prayer Beads", name: "Tasbih Prayer Beads", image: tasbihImage, video: { src: tasbihVideo } },
+];

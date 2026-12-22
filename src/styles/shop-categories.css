@@ -1,0 +1,164 @@
+﻿.carousel.carousel--collections {
+  --circle-size: clamp(6rem, 12vw, 11rem);
+  --carousel-gap: clamp(.7rem, 2.6vw, 2.5rem);
+  position: relative;
+  width: min(90rem, 97%);
+  padding: clamp(1.6rem, 3vw, 2.65rem) clamp(1rem, 3.5vw, 3.5rem);
+  text-align: center;
+}
+
+.carousel--collections .carousel__head {
+  display: block;
+  margin-bottom: .75rem;
+}
+
+.carousel--collections .carousel__head h2,
+.shop-categories-loop h2 {
+  font: 700 clamp(1.25rem, 2vw, 1.7rem)/1.2 var(--body);
+  letter-spacing: -.025em;
+}
+
+.carousel--collections .carousel__viewport {
+  grid-auto-columns: var(--circle-size);
+  justify-content: safe center;
+  margin: 0;
+  padding: .65rem .4rem 1rem;
+  scroll-padding-inline: .4rem;
+}
+
+.carousel--collections .carousel__controls {
+  position: absolute;
+  z-index: 1;
+  top: calc(clamp(1.6rem, 3vw, 2.65rem) + clamp(1.25rem, 2vw, 1.7rem) * 1.2 + 1.4rem + var(--circle-size) / 2);
+  inset-inline: clamp(0rem, 1.1vw, .85rem);
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.carousel--collections .carousel__controls button {
+  border-color: var(--line);
+  box-shadow: 0 4px 14px #37261b1c;
+  pointer-events: auto;
+}
+
+.carousel--collections .carousel__controls button[aria-disabled="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.shop-categories__link {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .65rem;
+  color: var(--muted);
+  font-size: clamp(.82rem, 1.15vw, 1rem);
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.shop-categories__circle {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: clamp(.23rem, .55vw, .45rem);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6px 18px #37261b19;
+}
+
+.shop-categories__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--muted);
+}
+
+.shop-categories__media img,
+.shop-categories__media .product-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shop-categories__media img[data-cutout="true"] {
+  padding: 8%;
+  object-fit: contain;
+}
+
+.shop-categories__link:hover { color: var(--maroon); }
+.shop-categories__link[aria-current="page"] { color: var(--indigo); font-weight: 800; }
+.shop-categories__link[aria-current="page"] .shop-categories__circle { border-color: var(--indigo); }
+
+.shop-categories-loop {
+  --circle-size: clamp(6.35rem, 13vw, 10.75rem);
+  --category-gap: clamp(.85rem, 2.4vw, 2.25rem);
+  padding-block: clamp(1.65rem, 3.5vw, 2.85rem);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.shop-categories-loop h2 { margin: 0 1rem .75rem; }
+
+.shop-categories-loop__viewport {
+  max-width: 90rem;
+  margin-inline: auto;
+  overflow-x: auto;
+}
+
+.shop-categories-loop__track { display: flex; width: max-content; }
+
+.shop-categories-loop__row {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: .5rem calc(var(--category-gap) / 2) 1rem;
+  gap: var(--category-gap);
+  list-style: none;
+}
+
+.shop-categories-loop__row li { flex: 0 0 var(--circle-size); width: var(--circle-size); }
+.shop-categories-loop__row[aria-hidden="true"] { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-categories-loop__viewport:not(:has(:focus-visible)) { overflow-x: hidden; }
+  .shop-categories-loop__viewport:not(:has(:focus-visible)) .shop-categories-loop__row[aria-hidden="true"] { display: flex; }
+  .shop-categories-loop__viewport:not(:has(:focus-visible)) .shop-categories-loop__track {
+    animation: shop-categories-scroll 36s linear infinite paused;
+  }
+  .shop-categories-loop__viewport[data-in-view="true"]:not(:active, :has(:focus-visible)) .shop-categories-loop__track {
+    animation-play-state: running;
+  }
+  .shop-categories-loop__viewport:has(:focus-visible) { scroll-behavior: auto; }
+
+  @keyframes shop-categories-scroll {
+    to { transform: translateX(-50%); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (any-hover: hover) {
+  .shop-categories-loop__viewport[data-in-view="true"]:hover .shop-categories-loop__track {
+    animation-play-state: paused;
+  }
+}
+
+@media (max-width: 550px) {
+  .carousel.carousel--collections {
+    width: 100%;
+    padding-inline: 1.15rem;
+  }
+
+  .carousel--collections .carousel__controls { inset-inline: .15rem; }
+}
+

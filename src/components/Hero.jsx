@@ -1,0 +1,300 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { featuredProducts } from "../data/featuredProducts.js";
+import { site } from "../data/site.js";
+import Icon from "./Icon.jsx";
+import ProductVideo from "./ProductVideo.jsx";
+import WhatsAppIcon from "./WhatsAppIcon.jsx";
+import "../styles/featured-hero.css";
+
+const productCount = featuredProducts.length;
+const slideDelay = 7000;
+const slideDuration = 520;
+const buffer = Math.floor(productCount / 2) + 1;
+const offsets = Array.from({ length: 2 * buffer + 1 }, (_, index) => index - buffer);
+
+function productIndex(slot) {
+  return ((slot % productCount) + productCount) % productCount;
+}
+
+function formatPrice(price) {
+  return price == null ? "Price on request" : `Rs. ${price.toLocaleString("en-PK")}`;
+}
+
+function ArrowButton({ direction, label, onClick }) {
+  return (
+    <button className="hero-arrow" type="button" aria-label={label} onClick={onClick}>
+      <Icon size={19}><path d={direction === "left" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} /></Icon>
+    </button>
+  );
+}
+
+function ProductPreview({ product, onClose }) {
+  const dialogRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const message = product.price == null
+    ? `Hello, what is the price of the ${product.name}?`
+    : `Hello, I want to order: ${product.name}`;
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog.open) dialog.showModal();
+  }, []);
+
+  function closePreview() {
+    dialogRef.current.close();
+    onClose();
+  }
+
+  return (
+    <dialog className="hero-preview" ref={dialogRef} aria-labelledby="hero-preview-title" onCancel={(event) => {
+      event.preventDefault();
+      closePreview();
+    }}>
+      <div className="hero-preview__layout">
+        <button className="hero-preview__close" type="button" onClick={closePreview}>
+          Close <Icon size={16}><path d="m6 6 12 12M18 6 6 18" /></Icon>
+        </button>
+        <div className="hero-preview__gallery">
+          <div className="hero-preview__photo">
+            <ProductVideo source={product.video} playing={playing} label={product.name} preload="metadata" />
+          </div>
+        </div>
+        <div className="hero-preview__details">
+          <h2 id="hero-preview-title">{product.name}</h2>
+          <p className="hero-preview__color">{product.color}</p>
+          <p className="hero-preview__price">{formatPrice(product.price)}</p>
+          <div className="hero-preview__views" role="group" aria-label="Product views">
+            <button type="button" onClick={() => setPlaying((current) => !current)}>{playing ? "Pause video" : "Play 360° view"}</button>
+          </div>
+          <a className="hero-preview__order" href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
+            <WhatsAppIcon size={20} />
+            {product.price == null ? "Ask for price on WhatsApp" : "Order on WhatsApp"}
+          </a>
+          <Link className="hero-link" to={`/category/${product.category}`}>Browse this collection</Link>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export default function Hero() {
+  const stageRef = useRef(null);
+  const gestureRef = useRef(null);
+  const suppressClick = useRef(false);
+  const [activeSlot, setActiveSlot] = useState(0);
+  const [slideDistance, setSlideDistance] = useState(1);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [autoplayPaused, setAutoplayPaused] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
+  const [motionAllowed, setMotionAllowed] = useState(false);
+  const [hoveredSlot, setHoveredSlot] = useState(null);
+  const [pointerDown, setPointerDown] = useState(false);
+  const activeIndex = productIndex(activeSlot);
+  const activeProduct = featuredProducts[activeIndex];
+  const autoplayStopped = autoplayPaused || keyboardFocus || previewOpen || hoveredSlot !== null || pointerDown;
+  const canAdvance = motionAllowed && !autoplayStopped;
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = false;
+
+    function updateMotion() {
+      setMotionAllowed(inView && !document.hidden && !reducedMotion.matches);
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .35;
+      updateMotion();
+    }, { threshold: .35 });
+    observer.observe(stage);
+    document.addEventListener("visibilitychange", updateMotion);
+    reducedMotion.addEventListener("change", updateMotion);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", updateMotion);
+      reducedMotion.removeEventListener("change", updateMotion);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!canAdvance || productCount < 2) return;
+
+    const timer = window.setTimeout(() => {
+      setSlideDistance(1);
+      setActiveSlot((slot) => slot + 1);
+    }, slideDelay);
+    return () => window.clearTimeout(timer);
+  }, [activeSlot, canAdvance]);
+
+  function move(direction) {
+    if (!direction) return;
+
+    setHoveredSlot(null);
+    setSlideDistance(Math.abs(direction));
+    setActiveSlot((slot) => slot + direction);
+  }
+
+  function startDrag(event) {
+    if (productCount < 2 || !event.isPrimary || event.button !== 0) return;
+
+    suppressClick.current = false;
+    gestureRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
+    setPointerDown(true);
+  }
+
+  function updateDrag(event) {
+    const gesture = gestureRef.current;
+    if (gesture?.pointerId !== event.pointerId) return;
+
+    const stage = event.currentTarget;
+    const distance = event.clientX - gesture.x;
+    if (!gesture.dragging) {
+      if (Math.abs(distance) < 8 || Math.abs(distance) <= Math.abs(event.clientY - gesture.y)) return;
+      gesture.dragging = true;
+      setSlideDistance(1);
+      stage.dataset.dragging = "true";
+      stage.setPointerCapture(event.pointerId);
+    }
+
+    const limit = stage.clientWidth * .25;
+    stage.style.setProperty("--hero-drag", `${Math.max(-limit, Math.min(limit, distance))}px`);
+  }
+
+  function finishDrag(event, cancelled = false) {
+    const gesture = gestureRef.current;
+    if (gesture?.pointerId !== event.pointerId) return;
+
+    gestureRef.current = null;
+    setPointerDown(false);
+    const stage = event.currentTarget;
+    stage.removeAttribute("data-dragging");
+    stage.style.removeProperty("--hero-drag");
+
+    if (gesture.dragging) {
+      suppressClick.current = true;
+      const distance = event.clientX - gesture.x;
+      if (!cancelled && Math.abs(distance) >= 32) move(distance < 0 ? 1 : -1);
+    }
+  }
+
+  function selectProduct(index) {
+    const distance = index - activeIndex;
+    const offset = Math.abs(distance) > productCount / 2 ? distance - Math.sign(distance) * productCount : distance;
+    move(offset);
+  }
+
+  function openPreview(event, slot) {
+    event.currentTarget.focus({ preventScroll: true });
+    setHoveredSlot(null);
+    setSlideDistance(1);
+    setActiveSlot(slot);
+    setPreviewOpen(true);
+  }
+
+  if (!activeProduct) return null;
+
+  return (
+    <section
+      className="featured-hero"
+      aria-labelledby="hero-title"
+      onFocusCapture={(event) => setKeyboardFocus(event.target.matches(":focus-visible:not(.featured-hero__autoplay)"))}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setKeyboardFocus(false);
+      }}
+    >
+      <div className="featured-hero__stage" ref={stageRef}
+        style={{ "--hero-slide-duration": `${slideDuration * slideDistance}ms` }}
+        onPointerDown={startDrag}
+        onPointerMove={updateDrag}
+        onPointerUp={finishDrag}
+        onPointerCancel={(event) => finishDrag(event, true)}
+        onLostPointerCapture={(event) => {
+          if (event.target === event.currentTarget) finishDrag(event, true);
+        }}
+        onPointerLeave={(event) => {
+          if (!gestureRef.current?.dragging) finishDrag(event, true);
+        }}
+        onClickCapture={(event) => {
+          if (suppressClick.current && event.detail > 0) {
+            event.preventDefault();
+            event.stopPropagation();
+            suppressClick.current = false;
+          }
+        }}>
+        <h1 id="hero-title">Handmade in <span>the Swat Valley</span></h1>
+        {offsets.map((offset) => {
+          const slot = activeSlot + offset;
+          const product = featuredProducts[productIndex(slot)];
+          const isCurrent = offset === 0;
+          const isVisible = Math.abs(offset) <= 1 && (productCount !== 2 || offset >= 0);
+          const videoPlaying = isVisible && hoveredSlot === slot && motionAllowed && !previewOpen && !pointerDown;
+
+          return (
+            <button
+              key={slot}
+              className="featured-hero__item"
+              type="button"
+              style={{ "--offset": offset }}
+              data-current={isCurrent}
+              aria-hidden={!isVisible}
+              tabIndex={isVisible ? undefined : -1}
+              aria-haspopup="dialog"
+              aria-label={`Preview ${product.name}, ${formatPrice(product.price)}`}
+              onPointerEnter={isVisible ? (event) => {
+                if (event.pointerType !== "touch" && event.buttons === 0) setHoveredSlot(slot);
+              } : undefined}
+              onPointerLeave={isVisible ? () => {
+                setHoveredSlot((hovered) => hovered === slot ? null : hovered);
+              } : undefined}
+              onClick={(event) => openPreview(event, slot)}
+            >
+              <span className="featured-hero__product">
+                <ProductVideo source={product.video} playing={videoPlaying} preload={isCurrent ? "metadata" : "none"} />
+                <span className="featured-hero__tag" aria-hidden="true">{formatPrice(product.price)}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="featured-hero__footer">
+        {productCount > 1 && (
+          <div className="featured-hero__controls">
+            <div className="featured-hero__arrows" role="group" aria-label="Featured products">
+              <ArrowButton direction="left" label="Previous product" onClick={() => move(-1)} />
+              <ArrowButton direction="right" label="Next product" onClick={() => move(1)} />
+            </div>
+            <div className="featured-hero__pager">
+              <div className="featured-hero__pagination" role="group" aria-label="Select a featured product">
+                {featuredProducts.map((product, index) => (
+                  <button key={product.id} type="button" aria-label={`Center ${product.name}`} aria-current={activeIndex === index} onClick={() => selectProduct(index)} />
+                ))}
+              </div>
+              <button className="featured-hero__autoplay" type="button" aria-label={autoplayPaused ? "Play featured products" : "Pause featured products"} onClick={() => setAutoplayPaused((paused) => !paused)}>
+                <Icon size={16}><path d={autoplayPaused ? "m9 5 11 7-11 7Z" : "M9 5v14m6-14v14"} /></Icon>
+              </button>
+            </div>
+          </div>
+        )}
+        <div className="featured-hero__info">
+          <div aria-live={autoplayStopped ? "polite" : "off"} aria-atomic="true">
+            <h2>{activeProduct.name}</h2>
+            <p className="featured-hero__price">{formatPrice(activeProduct.price)}</p>
+          </div>
+          <p>Select a product for a closer look.</p>
+        </div>
+        <div className="featured-hero__shop">
+          <p>Woven shawls, crochet bags, and knitwear from the Swat Valley.</p>
+          <Link className="hero-link" to="/shop">Shop the collection <Icon size={16}><path d="M4 12h15m-6-6 6 6-6 6" /></Icon></Link>
+        </div>
+      </div>
+
+      {previewOpen && <ProductPreview product={activeProduct} onClose={() => setPreviewOpen(false)} />}
+    </section>
+  );
+}
