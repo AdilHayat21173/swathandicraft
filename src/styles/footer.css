@@ -8,7 +8,7 @@
   isolation: isolate;
   overflow: hidden;
   border-block-start: 1px solid #e1d2c3;
-  background: radial-gradient(ellipse at 12% 0%, #fffaf3 0%, transparent 70%),
+  background: radial-gradient(ellipse at 12% 0%, #fbf8f2 0%, transparent 70%),
     linear-gradient(150deg, var(--paper), var(--sand) 85%);
   box-shadow: inset 0 2px 0 rgb(255 255 255 / 85%);
 }
@@ -28,7 +28,7 @@
 
 .site-footer__panel::before {
   border: 1px solid #fff8ed;
-  background: linear-gradient(155deg, #f8e9cc 55%, #ead0ab);
+  background: linear-gradient(155deg, var(--paper) 55%, var(--sand));
   box-shadow: 0 12px 22px -11px #79513255;
 }
 
@@ -36,7 +36,7 @@
   inset-block-start: -11.7rem;
   inset-inline-end: -8.7rem;
   border-bottom: 1px solid #fff9ee;
-  background: linear-gradient(160deg, #f3e3d2, #f9ebd2 68%, #e6c18d);
+  background: linear-gradient(160deg, var(--sand), var(--paper) 68%, var(--line));
   box-shadow: 0 9px 19px -10px #8a553c6d;
 }
 
@@ -54,7 +54,7 @@
 
 .site-footer__wordmark {
   display: inline-block;
-  font: 700 clamp(1.9rem, 3.1vw, 2.75rem)/1.05 var(--display);
+  font: 700 clamp(1.2rem, 2vw, 1.65rem)/1.2 var(--site-font);
   letter-spacing: -.025em;
   text-decoration: none;
 }
@@ -91,7 +91,7 @@
 .site-footer h2 {
   margin-bottom: .7rem;
   color: var(--indigo);
-  font: 800 1rem/1.35 var(--body);
+  font: 700 1rem/1.35 var(--site-font);
 }
 
 .site-footer__links {
@@ -143,7 +143,7 @@
 .site-footer__bottom {
   padding-block: .8rem;
   border-top: 1px solid #e3d4c5;
-  background: rgb(255 253 247 / 48%);
+  background: color-mix(in srgb, var(--paper) 48%, transparent);
   box-shadow: inset 0 1px 0 #fff8;
   color: var(--muted);
   font-size: .85rem;

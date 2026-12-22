@@ -12,12 +12,6 @@
   margin-bottom: .75rem;
 }
 
-.carousel--collections .carousel__head h2,
-.shop-categories-loop h2 {
-  font: 700 clamp(1.25rem, 2vw, 1.7rem)/1.2 var(--body);
-  letter-spacing: -.025em;
-}
-
 .carousel--collections .carousel__viewport {
   grid-auto-columns: var(--circle-size);
   justify-content: safe center;
@@ -132,7 +126,10 @@
 .shop-categories-loop__row[aria-hidden="true"] { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .shop-categories-loop__viewport:not(:has(:focus-visible)) { overflow-x: hidden; }
+  .shop-categories-loop__viewport:not(:has(:focus-visible)) {
+    overflow-x: hidden;
+    mask-image: linear-gradient(to right, #000 calc(100% - clamp(2rem, 7vw, 5rem)), transparent);
+  }
   .shop-categories-loop__viewport:not(:has(:focus-visible)) .shop-categories-loop__row[aria-hidden="true"] { display: flex; }
   .shop-categories-loop__viewport:not(:has(:focus-visible)) .shop-categories-loop__track {
     animation: shop-categories-scroll 36s linear infinite paused;

@@ -3,7 +3,7 @@
 
 .catalog-toolbar {
   border-block-end: 1px solid #edeae6;
-  background: #fff;
+  background: #fffcf8;
   color: #1b1b1b;
   font-size: .98rem;
 }
@@ -33,7 +33,7 @@
   padding: 0 1.3rem 0 .1rem;
   border: 0;
   border-radius: .25rem;
-  background: #fff;
+  background: transparent;
   color: inherit;
   font: inherit;
   text-overflow: ellipsis;
@@ -71,11 +71,9 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
   gap: clamp(.65rem, 1.4vw, 1.15rem);
 }
-.catalog-products__grid--compact .card h3 { font-size: clamp(.97rem, .85rem + .4vw, 1.25rem); }
-.catalog-products__grid--compact .card__body { padding-inline: .65rem; }
-.catalog-products__grid--compact .card__price { font-size: clamp(1rem, .95rem + .4vw, 1.35rem); }
-.catalog-products__grid--compact .card__price--request { font-size: .88rem; }
-.catalog-products__grid--compact .card__order { width: 44px; height: 44px; }
+.catalog-products__grid--compact .card { --card-inset: .65rem; --card-text-size: .87rem; }
+.catalog-products__grid--compact .card__add { min-inline-size: 5rem; padding-inline: .65rem; font-size: .7rem; }
+.catalog-products__grid--compact .card__buy { padding-inline: .7rem; font-size: .7rem; }
 
 @media (max-width: 620px) {
   .catalog-toolbar { font-size: .89rem; }

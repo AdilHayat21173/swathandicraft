@@ -88,6 +88,7 @@ export default function Hero() {
   const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [motionAllowed, setMotionAllowed] = useState(false);
+  const [mobile, setMobile] = useState(false);
   const [hoveredSlot, setHoveredSlot] = useState(null);
   const [pointerDown, setPointerDown] = useState(false);
   const activeIndex = productIndex(activeSlot);
@@ -100,10 +101,12 @@ export default function Hero() {
     if (!stage) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobileLayout = window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)");
     let inView = false;
 
     function updateMotion() {
       setMotionAllowed(inView && !document.hidden && !reducedMotion.matches);
+      setMobile(mobileLayout.matches);
     }
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -111,13 +114,16 @@ export default function Hero() {
       updateMotion();
     }, { threshold: .35 });
     observer.observe(stage);
+    updateMotion();
     document.addEventListener("visibilitychange", updateMotion);
     reducedMotion.addEventListener("change", updateMotion);
+    mobileLayout.addEventListener("change", updateMotion);
 
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", updateMotion);
       reducedMotion.removeEventListener("change", updateMotion);
+      mobileLayout.removeEventListener("change", updateMotion);
     };
   }, []);
 
@@ -232,7 +238,8 @@ export default function Hero() {
           const product = featuredProducts[productIndex(slot)];
           const isCurrent = offset === 0;
           const isVisible = Math.abs(offset) <= 1 && (productCount !== 2 || offset >= 0);
-          const videoPlaying = isVisible && hoveredSlot === slot && motionAllowed && !previewOpen && !pointerDown;
+          const shouldRotate = mobile ? isCurrent && !autoplayPaused && !keyboardFocus : hoveredSlot === slot;
+          const videoPlaying = isVisible && shouldRotate && motionAllowed && !previewOpen && !pointerDown;
 
           return (
             <button

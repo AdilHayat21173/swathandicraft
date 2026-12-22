@@ -33,7 +33,7 @@ export function CartIcon({ size = 19 }) {
   );
 }
 
-function CartDialog({ dialogRef, cart, onRemove, onClose }) {
+function CartDialog({ dialogRef, cart, onRemove }) {
   const items = products.filter(({ id }) => cart[id]);
   const pricedItems = items.filter(({ price }) => price != null);
   const subtotal = pricedItems.reduce((sum, { id, price }) => sum + price * cart[id], 0);
@@ -43,7 +43,7 @@ function CartDialog({ dialogRef, cart, onRemove, onClose }) {
   if (pricedItems.length) message.push(`${subtotalLabel}: ${formatPrice(subtotal)}`);
 
   return (
-    <dialog className="store-cart" ref={dialogRef} aria-labelledby="store-cart-title" onClose={onClose}>
+    <dialog className="store-cart" ref={dialogRef} aria-labelledby="store-cart-title">
       <header className="store-cart__head">
         <h2 id="store-cart-title">Your cart</h2>
         <button className="icon-btn store-cart__close" type="button" aria-label="Close cart" onClick={() => dialogRef.current.close()}>
@@ -74,7 +74,6 @@ function CartDialog({ dialogRef, cart, onRemove, onClose }) {
 export function StoreCart({ children }) {
   const dialogRef = useRef(null);
   const [cart, setCart] = useState(readCart);
-  const [cartOpen, setCartOpen] = useState(false);
   const [lastAdded, setLastAdded] = useState(null);
   const cartCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
 
@@ -107,16 +106,20 @@ export function StoreCart({ children }) {
 
   function openCart() {
     dialogRef.current.showModal();
-    setCartOpen(true);
+  }
+
+  function buyNow({ id }) {
+    setCart((current) => current[id] ? current : { ...current, [id]: 1 });
+    openCart();
   }
 
   return (
-    <CartContext.Provider value={{ cartCount, cartOpen, lastAdded, addToCart, openCart }}>
+    <CartContext.Provider value={{ cartCount, lastAdded, addToCart, buyNow, openCart }}>
       {children}
       <span className="visually-hidden" role="status">
         {lastAdded && `${lastAdded.name} added to cart. ${cartCount} ${cartCount === 1 ? "item" : "items"} in cart.`}
       </span>
-      <CartDialog dialogRef={dialogRef} cart={cart} onRemove={removeFromCart} onClose={() => setCartOpen(false)} />
+      <CartDialog dialogRef={dialogRef} cart={cart} onRemove={removeFromCart} />
     </CartContext.Provider>
   );
 }

@@ -3,35 +3,24 @@
   background: var(--paper);
 }
 
-.best-sellers__layout { container-type: inline-size; }
-
 .best-sellers__head {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  width: min(90rem, 92%);
   gap: .7rem;
   margin-bottom: clamp(.8rem, 1.7vw, 1.35rem);
 }
 
 .best-sellers__head h2 {
   grid-column: 2;
-  color: var(--indigo);
-  font-size: clamp(2.35rem, 5vw, 4.4rem);
-  font-weight: 600;
-  line-height: .95;
-  letter-spacing: -.055em;
   text-align: center;
 }
 
-.best-sellers__links { display: flex; justify-self: end; align-items: center; gap: clamp(.5rem, 1.6vw, 1.3rem); }
-.best-sellers__links .link-btn { text-underline-offset: .24em; white-space: nowrap; }
-
-.best-sellers__cart-toggle,
-.best-sellers__icon {
+.best-sellers__cart-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  justify-self: end;
   gap: .35rem;
   min-height: 44px;
   padding: .3rem .7rem;
@@ -39,319 +28,29 @@
   border-radius: 999px;
   background: #fff;
   color: var(--indigo);
-  font: 700 .9rem var(--body);
+  font: 600 .9rem var(--site-font);
   cursor: pointer;
   white-space: nowrap;
 }
 
-.best-sellers__cart-toggle:hover,
-.best-sellers__icon:hover { border-color: var(--indigo); }
+.best-sellers__cart-toggle:hover { border-color: var(--indigo); }
 .best-sellers__cart-toggle span { min-width: 1.25em; color: var(--maroon); text-align: center; }
 
-.best-sellers__showcase {
-  --scene-width: min(90rem, 92cqw);
-  --product-size: clamp(8.4rem, calc(var(--scene-width) * .27), 22.5rem);
-  --stage-height: calc(var(--product-size) + clamp(5.1rem, calc(var(--scene-width) * .097), 8.25rem));
-  --slot-spacing: calc(var(--scene-width) * .12);
-  --center-spacing: calc(var(--scene-width) * .08);
-  --preview-shrink: .35;
-  --pedestal-height: clamp(.8rem, 3cqw, 2.15rem);
-  --stage-bottom: clamp(.9rem, 2.1cqw, 2rem);
-  --floor-line: calc(var(--stage-height) - var(--stage-bottom) - var(--pedestal-height));
-  --best-sellers-shadow: rgb(71 58 42 / 19%);
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  border-block: 1px solid #e8e5df;
-  background: #efede8;
+.grid.best-sellers__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.best-sellers__all {
+  display: flex;
+  justify-content: center;
+  margin-block-start: clamp(1rem, 2.5vw, 1.75rem);
+}
+.best-sellers__all .link-btn { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .24em; }
+
+@media (max-width: 900px) {
+  .grid.best-sellers__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.best-sellers__stage {
-  position: relative;
-  isolation: isolate;
-  height: var(--stage-height);
-  overflow: clip;
-  cursor: grab;
-  touch-action: pan-y pinch-zoom;
-  user-select: none;
-}
-
-.best-sellers__controls {
-  position: absolute;
-  z-index: 1;
-  top: clamp(.5rem, 1.5cqw, 1rem);
-  inset-inline-end: calc((100% - var(--scene-width)) / 2 + clamp(.5rem, 1.5cqw, 1rem));
-}
-
-.best-sellers__stage[data-dragging],
-.best-sellers__stage[data-dragging] .best-sellers__product { cursor: grabbing; }
-.best-sellers__stage[data-dragging] .best-sellers__product { transition: none; }
-
-.best-sellers__room {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 16% 25%, rgb(255 255 255 / 50%), transparent 68%),
-    linear-gradient(105deg, #efede8, #e7e5df);
-  pointer-events: none;
-}
-
-.best-sellers__floor {
-  position: absolute;
-  inset: var(--floor-line) 0 0;
-  background: linear-gradient(108deg, #f7f5f1, #eeece7 79%);
-  box-shadow: 0 -1px 3px rgb(255 255 255 / 23%);
-  pointer-events: none;
-}
-
-.best-sellers__platforms,
-.best-sellers__track { position: absolute; inset: 0; }
-.best-sellers__platforms { pointer-events: none; }
-
-.best-sellers__platform,
-.best-sellers__product {
-  --x: calc(var(--position) * var(--slot-spacing) + sign(var(--position)) * var(--center-spacing));
-  --scale: max(.31, calc(1 - var(--preview-shrink) * sqrt(abs(var(--position)))));
-  position: absolute;
-  bottom: var(--stage-bottom);
-  left: calc(50% - var(--product-size) / 2);
-  width: var(--product-size);
-  height: calc(var(--product-size) + var(--pedestal-height));
-  transform: translateX(var(--x)) scale(var(--scale));
-  transform-origin: center bottom;
-}
-
-.best-sellers__product {
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  cursor: pointer;
-  transform: translateX(calc(var(--x) + var(--best-sellers-drag, 0px))) scale(var(--scale));
-  transition: transform .82s cubic-bezier(.22, .7, .21, 1), opacity .82s ease, visibility .82s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.best-sellers__product[aria-hidden="true"] { visibility: hidden; opacity: 0; pointer-events: none; }
-
-.best-sellers__pedestal {
-  position: absolute;
-  inset: auto 4% calc(var(--pedestal-height) * .7);
-  height: calc(var(--pedestal-height) * .5);
-  border-radius: 50%;
-  background: radial-gradient(ellipse, var(--best-sellers-shadow), transparent 69%);
-}
-
-.best-sellers__platform[data-center="true"] .best-sellers__pedestal {
-  inset: auto 6% 0;
-  height: var(--pedestal-height);
-  border: 1px solid #ded9cf;
-  border-radius: 0 0 46% 46% / 0 0 36% 36%;
-  background: linear-gradient(100deg, #e5e0d6, #f2efe6 45%, #dfdad0);
-  box-shadow: 0 12px 18px -6px var(--best-sellers-shadow);
-}
-
-.best-sellers__platform[data-center="true"] .best-sellers__pedestal::before {
-  position: absolute;
-  inset: -28% -1px 38%;
-  border: 1px solid #e9e5db;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 45% 26%, #f8f6f0, #eeebe3 78%);
-  content: "";
-}
-
-.best-sellers__platform[data-center="true"] .best-sellers__pedestal::after {
-  position: absolute;
-  inset: -37% 12% 58%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, var(--best-sellers-shadow), transparent 67%);
-  content: "";
-}
-
-.best-sellers__visual {
-  position: absolute;
-  inset: 0 0 calc(var(--pedestal-height) - 2px);
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: end center;
-  filter: drop-shadow(4px 6px 5px var(--best-sellers-shadow));
-  pointer-events: none;
-}
-
-.best-sellers__photo {
-  grid-area: 1 / 1;
-  width: auto;
-  height: auto;
-  max-height: 100%;
-  border-radius: 8px;
-}
-
-.best-sellers__details {
-  --details-title-size: clamp(1.6rem, 3cqw, 3rem);
-  --add-size: clamp(46px, 5cqw, 54px);
-  position: relative;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: .65rem;
-  padding: .15rem 1rem clamp(.9rem, 2.1cqw, 1.75rem);
-  text-align: center;
-}
-
-.best-sellers__details h3 {
-  color: var(--indigo);
-  font-size: var(--details-title-size);
-  line-height: 1;
-  text-wrap: balance;
-}
-
-.best-sellers__buy { display: flex; align-items: center; gap: .8rem; }
-.best-sellers__price { margin: 0; color: var(--maroon); font-size: clamp(1.05rem, 1.7cqw, 1.2rem); font-weight: 700; }
-
-.btn.best-sellers__add {
-  display: grid;
-  place-items: center;
-  width: var(--add-size);
-  height: var(--add-size);
-  padding: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: transform .2s ease, background .2s ease;
-}
-
-.best-sellers__add:active { transform: scale(.91); }
-.best-sellers__plus,
-.best-sellers__check { transform-origin: center; transition: opacity .2s ease, transform .2s ease; }
-.best-sellers__check,
-.best-sellers__add[data-added="true"] .best-sellers__plus { opacity: 0; transform: scale(.65); }
-.best-sellers__add[data-added="true"] .best-sellers__check { opacity: 1; transform: scale(1); }
-
-@media (max-width: 660px) {
-  .best-sellers__showcase { --product-size: clamp(7.8rem, calc(var(--scene-width) * .38), 13.5rem); --preview-shrink: .4; }
+@media (max-width: 520px) {
   .best-sellers__head { grid-template-columns: minmax(0, 1fr); }
   .best-sellers__head h2 { grid-column: 1; }
-  .best-sellers__links { justify-self: center; }
-}
-
-@media (max-width: 460px) {
-  .best-sellers__details { min-height: calc(2 * var(--details-title-size) + var(--add-size) + 1.7rem); }
-}
-
-@supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
-  /* Isolate each piece from its original photo without changing the crochet texture. */
-  .best-sellers__cutout--cardigan {
-    clip-path: shape(
-      from 7.1% 39.9%,
-      line to 9.3% 36.3%, line to 15.6% 28.3%, line to 21.7% 23.6%, line to 31.3% 19%,
-      line to 38.6% 14.9%, line to 47.2% 12.6%, line to 53.6% 11.4%, line to 60.4% 11.7%,
-      line to 66% 13.6%, line to 72.9% 17.5%, line to 78.8% 22.2%, line to 82.4% 27.5%,
-      line to 86.4% 36.5%, line to 88.3% 42.4%, line to 90.1% 50.4%, line to 92.1% 56.4%,
-      line to 91.7% 59.3%, line to 93.9% 62.5%, line to 93.5% 63.7%, line to 87.6% 67.1%,
-      line to 86% 67.2%, line to 82.6% 64.6%, line to 78.9% 61%, line to 75.3% 55.6%,
-      line to 71.3% 51.1%, line to 68.8% 54.6%, line to 65.8% 58.1%, line to 62.8% 60.1%,
-      line to 58.2% 58.6%, line to 51.4% 55.4%, line to 47.2% 54.2%, line to 42.6% 54.2%,
-      line to 38.1% 51.9%, line to 32.1% 51.1%, line to 28.3% 48.9%, line to 27.8% 46.3%,
-      line to 28.2% 42.4%, line to 29.6% 37.6%, line to 26.4% 38.5%, line to 21.4% 41.3%,
-      line to 16.8% 43.3%, line to 9.7% 43.6%,
-      close,
-      move to 12.2% 68.3%,
-      line to 17.2% 63.7%, line to 24% 59.3%, line to 31.5% 56%, line to 38.3% 54.4%,
-      line to 43.5% 54.9%, line to 48.6% 57.2%, line to 51.8% 63.3%, line to 56% 69.3%,
-      line to 59% 76.8%, line to 60.4% 84.7%, line to 60% 91%, line to 56.9% 96.4%,
-      line to 52.5% 100%, line to 27.4% 100%, line to 22.8% 95%, line to 17.2% 85.3%,
-      line to 13.2% 77.2%,
-      close);
-  }
-
-  .best-sellers__cutout--bow-set {
-    clip-path: shape(
-      from 21.6% 3%,
-      line to 23.4% 1.8%, line to 29.1% 1.1%, line to 31.5% 1.6%, line to 33.3% 11.4%,
-      line to 34.1% 15.7%, line to 37% 17.5%, line to 42.8% 18.9%, line to 48.9% 19.6%,
-      line to 56.1% 19.2%, line to 61.5% 18.1%, line to 65.5% 16.4%, line to 68.2% 6.3%,
-      line to 69% 3.3%, line to 71.3% 1.9%, line to 75% 1.9%, line to 78.5% 3.2%,
-      line to 76.6% 10.1%, line to 75.8% 14.2%, line to 76.6% 16.7%, line to 79.9% 19.2%,
-      line to 85.2% 21.7%, line to 89.4% 24.1%, line to 91.8% 27.8%, line to 91.7% 36.4%,
-      line to 91% 43.5%, line to 88.9% 48.7%, line to 87.2% 50.6%, line to 84.5% 51.2%,
-      line to 71.6% 51%, line to 51.9% 50.6%, line to 33% 50%, line to 18.9% 49.9%,
-      line to 12.2% 49.8%, line to 10.2% 47.7%, line to 8.4% 43.9%, line to 7.3% 40.1%,
-      line to 7.5% 35.3%, line to 8.8% 30.5%, line to 11% 25.2%, line to 15.5% 22.3%,
-      line to 20.5% 19.4%, line to 23% 16.8%, line to 23.4% 14.9%,
-      close,
-      move to 15.1% 52%,
-      line to 17.4% 51.5%, line to 22.6% 53.2%, line to 30.3% 54.2%, line to 39.7% 55.1%,
-      line to 49.6% 55.8%, line to 58.8% 55.6%, line to 69.3% 54.5%, line to 78.5% 53%,
-      line to 80.4% 53.4%, line to 84% 57.4%, line to 87.6% 62.9%, line to 90.5% 68.8%,
-      line to 92.9% 76%, line to 94.6% 82.8%, line to 95.5% 89.2%, line to 95.2% 94.9%,
-      line to 92.4% 98.6%, line to 90.2% 100%, line to 50.7% 100%, line to 47.3% 97.5%,
-      line to 45.9% 96.2%, line to 43.3% 98.2%, line to 41% 100%, line to 29.2% 100%,
-      line to 24% 98.7%, line to 16.6% 97.8%, line to 9.2% 96.9%, line to 0% 97.5%,
-      line to 0% 77.6%, line to 2.6% 71.6%, line to 6% 64.9%, line to 9.6% 58.8%,
-      line to 12.8% 54.7%,
-      close);
-  }
-
-  .best-sellers__cutout--scalloped-set {
-    clip-path: shape(
-      from 17.8% 0%,
-      line to 28.8% 0%, line to 30.7% 4.6%, line to 32.1% 9.3%, line to 34.2% 10.1%,
-      line to 41% 10.5%, line to 51% 10.7%, line to 59.5% 10%, line to 61.3% 8.2%,
-      line to 64.1% 0%, line to 74.5% 0%, line to 72.1% 6.3%, line to 71.1% 10%,
-      line to 71.5% 12.2%, line to 73.9% 15.5%, line to 76.9% 16.8%, line to 80.6% 17.8%,
-      line to 83% 19.9%, line to 84.5% 23.3%, line to 85.9% 27.4%, line to 87.2% 33.9%,
-      line to 87.5% 40.4%, line to 87.8% 45.7%, line to 86% 50.9%, line to 86.1% 52.7%,
-      line to 85.1% 54.7%, line to 81.1% 55.3%, line to 78.3% 55.1%, line to 75.3% 55.5%,
-      line to 69.7% 55.3%, line to 64.9% 55.5%, line to 60.1% 55.3%, line to 54.6% 55.6%,
-      line to 50.3% 55.3%, line to 44.2% 55.6%, line to 40.1% 55.3%, line to 33.2% 55.4%,
-      line to 28.9% 55%, line to 24.5% 55.3%, line to 20.9% 54.8%, line to 16% 55.3%,
-      line to 14.3% 55%, line to 11.4% 55.3%, line to 7.9% 54.7%, line to 7.9% 51.6%,
-      line to 6.3% 49.2%, line to 5.6% 45.1%, line to 5.4% 39.4%, line to 5.8% 32.2%,
-      line to 6.9% 26.2%, line to 8.3% 23.4%, line to 10.3% 21.1%, line to 11.3% 19.1%,
-      line to 15.1% 17.6%, line to 17.8% 15.6%, line to 19.8% 11.8%, line to 21.3% 8.8%,
-      line to 20.1% 5.5%,
-      close,
-      move to 18.9% 57.2%,
-      line to 26.8% 58.2%, line to 36.1% 58.8%, line to 45.8% 59%, line to 55% 58.7%,
-      line to 63% 58%, line to 74.2% 56.7%, line to 75.5% 57.9%, line to 79.1% 62%,
-      line to 82.1% 66%, line to 84.4% 70.1%, line to 87.1% 74.5%, line to 88.3% 78.6%,
-      line to 89.3% 83.8%, line to 89.1% 88.5%, line to 87.6% 91.8%, line to 85.3% 94.7%,
-      line to 86% 96.4%, line to 84.1% 97.6%, line to 79.6% 97.4%, line to 76.6% 99.1%,
-      line to 71.6% 98.9%, line to 68.5% 100%, line to 51% 100%, line to 48.1% 98.8%,
-      line to 45.1% 97%, line to 43.3% 98.4%, line to 41.4% 100%, line to 21.3% 100%,
-      line to 19% 99%, line to 15.6% 99.3%, line to 12.9% 97.7%, line to 11.1% 98.1%,
-      line to 9.1% 96.5%, line to 6% 96.5%, line to 5.8% 95.1%, line to 6.8% 92.8%,
-      line to 4.9% 91.3%, line to 3.3% 87.3%, line to 2.9% 82.5%, line to 3.4% 79.6%,
-      line to 5.8% 75.8%, line to 6.9% 72.6%, line to 8.8% 68.9%, line to 11.5% 64.4%,
-      line to 14.9% 60.5%,
-      close);
-  }
-
-  .best-sellers__cutout--rose-knit {
-    clip-path: shape(
-      from 23.8% 15.8%,
-      line to 26.1% 12.7%, line to 29.9% 10.2%, line to 35% 7.6%, line to 40% 6.2%,
-      line to 46.5% 5.4%, line to 51.5% 4.5%, line to 57.5% 4.5%, line to 64.7% 5.5%,
-      line to 69.7% 6.8%, line to 73.8% 9.2%, line to 76.5% 12.3%, line to 78.3% 15.8%,
-      line to 78.5% 18.1%, line to 76.5% 21.6%, line to 73.1% 24.3%, line to 68.5% 25.8%,
-      line to 71.5% 26.6%, line to 72.5% 28.5%, line to 71.5% 30.5%, line to 76.7% 30.5%,
-      line to 81.5% 31.8%, line to 85.6% 34.5%, line to 89.6% 37.7%, line to 93.6% 41.1%,
-      line to 97.2% 43.1%, line to 100% 44.9%, line to 100% 65.3%, line to 97.4% 65.9%,
-      line to 93.6% 64.5%, line to 90.3% 64.5%, line to 85.1% 66.6%, line to 81.4% 64.1%,
-      line to 79.7% 62.6%, line to 76.7% 63.9%, line to 72.5% 63.5%, line to 65.3% 63%,
-      line to 60.6% 62.9%, line to 59.9% 74.1%, line to 58.6% 81.6%, line to 59.3% 87%,
-      line to 58.2% 88.1%, line to 52.4% 87.5%, line to 46% 87.4%, line to 38.9% 87.4%,
-      line to 30.3% 87.3%, line to 22.2% 87%, line to 13.1% 87.3%, line to 7.1% 87.4%,
-      line to 0% 86.9%, line to 0% 73.1%, line to 0% 62.3%, line to 0% 48.4%,
-      line to 3.2% 43.1%, line to 8.5% 38.6%, line to 12.6% 35.1%, line to 17.2% 32.7%,
-      line to 24.9% 30.3%, line to 31.7% 29.8%, line to 32.2% 26.4%, line to 34.7% 24.9%,
-      line to 30.3% 23.4%, line to 26.4% 21.2%, line to 24.7% 19%,
-      close,
-      move to 77.6% 67.5%,
-      line to 84.3% 65.7%, line to 91.9% 64.7%, line to 95.6% 64.8%, line to 98.3% 66.6%,
-      line to 100% 68.4%, line to 100% 78.4%, line to 97.9% 79.7%, line to 92.5% 80.5%,
-      line to 86.8% 80.9%, line to 80% 81.2%, line to 73.1% 80.9%, line to 66.7% 79.8%,
-      line to 61.9% 78%, line to 60.4% 76.4%, line to 61.1% 74.7%, line to 65.8% 73%,
-      line to 71.3% 71.4%, line to 75.8% 69.5%,
-      close);
-  }
+  .best-sellers__cart-toggle { justify-self: center; }
 }

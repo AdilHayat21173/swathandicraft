@@ -1,10 +1,7 @@
-import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Icon from "./Icon.jsx";
 import ProductCard from "./ProductCard.jsx";
 import "../styles/catalog.css";
-
-const favoritesKey = "swati-favorites";
 
 const availabilityOptions = [
   { value: "in-stock", label: "In stock", matches: ({ inStock }) => inStock === true },
@@ -32,15 +29,6 @@ const sortOptions = [
   { value: "name-desc", label: "Name: Z to A", compare: (first, second) => second.name.localeCompare(first.name) },
 ];
 
-function readFavorites() {
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(favoritesKey));
-    return new Set(Array.isArray(saved) ? saved.filter(Number.isSafeInteger) : []);
-  } catch {
-    return new Set();
-  }
-}
-
 function ToolbarSelect({ label, options, selected, onChange }) {
   return (
     <label className="catalog-toolbar__select">
@@ -55,7 +43,6 @@ function ToolbarSelect({ label, options, selected, onChange }) {
 }
 
 export default function ProductSection({ products }) {
-  const [favorites, setFavorites] = useState(readFavorites);
   const [searchParams, setSearchParams] = useSearchParams();
   const availability = availabilityOptions.find(({ value }) => searchParams.get("availability") === value);
   const price = priceOptions.find(({ value }) => searchParams.get("price") === value);
@@ -63,23 +50,6 @@ export default function ProductSection({ products }) {
   const compact = searchParams.get("grid") === "compact";
   const results = products.filter((product) => (!availability || availability.matches(product)) && (!price || price.matches(product)));
   if (sort) results.sort(sort.compare);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(favoritesKey, JSON.stringify([...favorites]));
-    } catch {
-      // Keep favorites usable when browser storage is unavailable.
-    }
-  }, [favorites]);
-
-  function toggleFavorite(id) {
-    setFavorites((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
 
   function updateOptions(options) {
     const next = new URLSearchParams(searchParams);
@@ -121,9 +91,7 @@ export default function ProductSection({ products }) {
       <div className="catalog-products__results container">
         {results.length ? (
           <div className={`grid${compact ? " catalog-products__grid--compact" : ""}`}>
-            {results.map((product) => (
-              <ProductCard key={product.id} product={product} favorite={favorites.has(product.id)} onToggleFavorite={toggleFavorite} />
-            ))}
+            {results.map((product) => <ProductCard key={product.id} product={product} />)}
           </div>
         ) : (
           <div className="catalog-products__empty">
