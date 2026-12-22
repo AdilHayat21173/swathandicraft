@@ -51,18 +51,14 @@ const boys = {
 export const navigationCollections = {
   men: [
     collection("shawls", "Shawls", productsIn("shawls")),
-    collection("pocket-shawls", "Pocket Shawls", productsIn("pocket-shawls")),
-    collection("sweaters", "Sweaters"),
-    collection("waistcoats", "Waistcoats"),
+    collection("sweaters", "Sweaters", productsIn("men").filter(({ sub }) => sub === "Sweaters")),
     collection("mufflers", "Mufflers", productsIn("mufflers")),
-    collection("caps", "Caps"),
   ],
   women: [
-    collection("shawls-stoles", "Shawls & Stoles", [...productsIn("shawls"), ...productsIn("pocket-shawls")]),
-    collection("sweaters-cardigans", "Sweaters & Cardigans"),
-    collection("ponchos", "Ponchos"),
+    collection("shawls-stoles", "Shawls & Stoles", productsIn("shawls")),
+    collection("sweaters-cardigans", "Sweaters & Cardigans", productsIn("pocket-shawls")),
+    collection("ponchos", "Ponchos", productsIn("women").filter(({ sub }) => sub === "Ponchos")),
     collection("mufflers", "Mufflers", productsIn("mufflers")),
-    collection("caps", "Caps"),
   ],
   kids: [girls, boys],
   bags: [
@@ -82,12 +78,13 @@ const collectionCovers = {
 
 export function getCollections(category) {
   const ownProducts = productsIn(category.id);
+  const navigation = navigationCollections[category.id] ?? [];
   const groups = (collectionGroups[category.id] ?? []).map((group) => ({
     ...group,
     items: group.productIds.map((id) => productsById.get(id)).filter(Boolean),
   })).filter((group) => group.items.length);
   const labels = [...new Set(ownProducts.map((product) => product.sub))];
-  const covered = new Set(groups.flatMap((group) => group.productIds));
+  const covered = new Set([...navigation, ...groups].flatMap((group) => group.items.map((product) => product.id)));
   const catalogGroups = labels.filter((label) => label !== category.label).flatMap((label) => {
     const items = ownProducts.filter((product) => product.sub === label);
     const representative = items.find((product) => !covered.has(product.id));
@@ -101,7 +98,7 @@ export function getCollections(category) {
     }] : [];
   });
   const subcollections = [
-    ...(navigationCollections[category.id] ?? []),
+    ...navigation,
     ...groups.map(({ id, label, items }) => collection(id, label, items)),
     ...catalogGroups,
   ];

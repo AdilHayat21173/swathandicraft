@@ -42,6 +42,11 @@ import bearSweater from "./Boy/boy3.jpg";
 import navyBabySet from "./Boy/boy4 (1).png";
 import redBabySet from "./Boy/boy4 (2).png";
 
+import creamVNeckSweater from "./Mensweater.webp";
+import greyPatternedSweater from "./Mensweater2.webp";
+import tanCableKnitPoncho from "./pounches1.avif";
+import taupeCowlNeckPoncho from "./pounches2.avif";
+
 import oliveMuffler from "./Muffler/images.jpg";
 import mintMuffler from "./Muffler/muffler2.jpg";
 import redPocketShawl from "./pocketshwl/img1.jpg";
@@ -98,4 +103,8 @@ export const products = [
   { id: 44, category: "purses", sub: "Purses", name: "Pink and Ivory Pearl-Handle Crochet Purses", image: pearlBowPurses },
   { id: 45, category: "purses", sub: "Purses", name: "Black Crochet Purse with Red Bow", image: redBowPurse },
   { id: 46, category: "tasbih", sub: "Prayer Beads", name: "Tasbih Prayer Beads", image: tasbihImage, video: { src: tasbihVideo } },
+  { id: 47, category: "men", sub: "Sweaters", name: "Cream Patterned V-Neck Sweater", image: creamVNeckSweater },
+  { id: 48, category: "men", sub: "Sweaters", name: "Grey Diamond Crewneck Sweater", image: greyPatternedSweater },
+  { id: 49, category: "women", sub: "Ponchos", name: "Tan Cable-Knit Poncho", image: tanCableKnitPoncho },
+  { id: 50, category: "women", sub: "Ponchos", name: "Taupe Cowl-Neck Poncho", image: taupeCowlNeckPoncho },
 ];

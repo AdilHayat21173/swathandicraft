@@ -51,7 +51,7 @@ export default function CategoryPage() {
 
       {(category || (!query && !view)) && <CategoryGrid key={id} collections={links} selectedId={selected?.id} />}
 
-      <ProductSection title={`${list.length} ${list.length === 1 ? "item" : "items"}`} products={list} />
+      <ProductSection products={list} />
     </>
   );
 }
