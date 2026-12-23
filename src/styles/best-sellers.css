@@ -1,6 +1,6 @@
 .best-sellers {
   padding-block: clamp(1.85rem, 3.5vw, 3rem);
-  background: var(--paper);
+  background: var(--white);
 }
 
 .best-sellers__title {

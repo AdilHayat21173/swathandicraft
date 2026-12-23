@@ -2,9 +2,9 @@
 .catalog-title + .catalog-products { margin-block-start: 1.25rem; }
 
 .catalog-toolbar {
-  border-block-end: 1px solid #edeae6;
-  background: #fffcf8;
-  color: #1b1b1b;
+  border-block-end: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
   font-size: .98rem;
 }
 
@@ -39,15 +39,17 @@
   text-overflow: ellipsis;
   cursor: pointer;
 }
+.catalog-toolbar__select option { background: var(--white); color: var(--ink); }
+.catalog-toolbar__select select:is(:hover, :focus-visible) { color: var(--maroon); }
 .catalog-toolbar__select > svg {
   position: absolute;
   inset-block: 0;
   inset-inline-end: .05rem;
   margin-block: auto;
-  color: #666;
+  color: var(--maroon);
   pointer-events: none;
 }
-.catalog-toolbar__count { margin: 0; color: #444; white-space: nowrap; }
+.catalog-toolbar__count { margin: 0; color: var(--ink); white-space: nowrap; }
 
 .catalog-toolbar__views button {
   display: grid;
@@ -58,10 +60,10 @@
   border: 0;
   border-radius: .3rem;
   background: transparent;
-  color: #666;
+  color: var(--maroon);
   cursor: pointer;
 }
-.catalog-toolbar__views button:is(:hover, [aria-pressed="true"]) { background: #f0f0f0; color: #1b1b1b; }
+.catalog-toolbar__views button:is(:hover, [aria-pressed="true"]) { background: var(--white); color: var(--maroon-hover); }
 
 .catalog-products__results { padding-block-start: clamp(1rem, 2vw, 1.65rem); }
 .catalog-products__empty { padding-block: .25rem .75rem; }
