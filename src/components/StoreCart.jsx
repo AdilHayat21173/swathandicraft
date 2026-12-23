@@ -6,6 +6,7 @@ import WhatsAppIcon from "./WhatsAppIcon.jsx";
 
 const cartKey = "swati-best-sellers-cart";
 const CartContext = createContext(null);
+const productsById = new Map(products.map((product) => [product.id, product]));
 
 export function formatPrice(amount) {
   return amount == null ? "Price on request" : `Rs. ${amount.toLocaleString("en-PK")}`;
@@ -14,13 +15,23 @@ export function formatPrice(amount) {
 function readCart() {
   try {
     const saved = JSON.parse(window.localStorage.getItem(cartKey));
-    return Object.fromEntries(products.flatMap(({ id }) => {
-      const quantity = saved?.[id];
-      return Number.isSafeInteger(quantity) && quantity > 0 ? [[id, quantity]] : [];
+    return Object.fromEntries(Object.entries(saved ?? {}).flatMap(([key, value]) => {
+      const entry = typeof value === "number" ? { id: Number(key), quantity: value } : value;
+      if (!productsById.has(entry?.id) || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return [];
+
+      const { id, quantity } = entry;
+      const color = typeof entry.color === "string" ? entry.color : undefined;
+      const size = typeof entry.size === "string" ? entry.size : undefined;
+      const item = { id, quantity, color, size };
+      return [[itemKey(item), item]];
     }));
   } catch {
     return {};
   }
+}
+
+function itemKey({ id, color, size }) {
+  return color || size ? JSON.stringify([id, color, size]) : String(id);
 }
 
 export function CartIcon({ size = 19 }) {
@@ -34,11 +45,14 @@ export function CartIcon({ size = 19 }) {
 }
 
 function CartDialog({ dialogRef, cart, onRemove }) {
-  const items = products.filter(({ id }) => cart[id]);
+  const items = Object.entries(cart).map(([key, item]) => ({ ...productsById.get(item.id), ...item, key }));
   const pricedItems = items.filter(({ price }) => price != null);
-  const subtotal = pricedItems.reduce((sum, { id, price }) => sum + price * cart[id], 0);
+  const subtotal = pricedItems.reduce((sum, { quantity, price }) => sum + price * quantity, 0);
   const subtotalLabel = pricedItems.length === items.length ? "Subtotal" : "Subtotal for priced items";
-  const order = items.map(({ id, name, price }) => `${cart[id]} × ${name} — ${formatPrice(price == null ? null : price * cart[id])}`);
+  const order = items.map(({ name, price, quantity, color, size }) => {
+    const options = [color, size && `Size ${size}`].filter(Boolean).join(", ");
+    return `${quantity} × ${name}${options ? ` (${options})` : ""} — ${formatPrice(price == null ? null : price * quantity)}`;
+  });
   const message = ["Hello, I'd like to order:", ...order];
   if (pricedItems.length) message.push(`${subtotalLabel}: ${formatPrice(subtotal)}`);
 
@@ -53,11 +67,15 @@ function CartDialog({ dialogRef, cart, onRemove }) {
       {items.length ? (
         <>
           <ul className="store-cart__items">
-            {items.map(({ id, name, image, price }) => (
-              <li key={id}>
+            {items.map(({ key, name, image, price, quantity, color, size }) => (
+              <li key={key}>
                 <img src={image} alt="" width="60" height="60" />
-                <div><strong>{name}</strong><span>{cart[id]} × {formatPrice(price)}</span></div>
-                <button className="link-btn" type="button" aria-label={`Remove ${name}`} onClick={() => onRemove(id)}>Remove</button>
+                <div>
+                  <strong>{name}</strong>
+                  {(color || size) && <span>{[color, size && `Size ${size}`].filter(Boolean).join(" · ")}</span>}
+                  <span>{quantity} × {formatPrice(price)}</span>
+                </div>
+                <button className="link-btn" type="button" aria-label={`Remove ${name}`} onClick={() => onRemove(key)}>Remove</button>
               </li>
             ))}
           </ul>
@@ -75,7 +93,7 @@ export function StoreCart({ children }) {
   const dialogRef = useRef(null);
   const [cart, setCart] = useState(readCart);
   const [lastAdded, setLastAdded] = useState(null);
-  const cartCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+  const cartCount = Object.values(cart).reduce((sum, { quantity }) => sum + quantity, 0);
 
   useEffect(() => {
     try {
@@ -91,15 +109,20 @@ export function StoreCart({ children }) {
     return () => window.clearTimeout(timer);
   }, [lastAdded]);
 
-  function addToCart({ id, name }) {
-    setCart((current) => ({ ...current, [id]: Math.min(Number.MAX_SAFE_INTEGER, (current[id] ?? 0) + 1) }));
-    setLastAdded({ id, name });
+  function addToCart({ id, name }, { color, size } = {}) {
+    const item = { id, color, size };
+    const key = itemKey(item);
+    setCart((current) => ({
+      ...current,
+      [key]: { ...item, quantity: Math.min(Number.MAX_SAFE_INTEGER, (current[key]?.quantity ?? 0) + 1) },
+    }));
+    setLastAdded({ ...item, name });
   }
 
-  function removeFromCart(id) {
+  function removeFromCart(key) {
     setCart((current) => {
       const remaining = { ...current };
-      delete remaining[id];
+      delete remaining[key];
       return remaining;
     });
   }
@@ -108,8 +131,13 @@ export function StoreCart({ children }) {
     dialogRef.current.showModal();
   }
 
+  function buyNow({ id }) {
+    setCart((current) => current[id] ? current : { ...current, [id]: { id, quantity: 1 } });
+    openCart();
+  }
+
   return (
-    <CartContext.Provider value={{ cartCount, lastAdded, addToCart, openCart }}>
+    <CartContext.Provider value={{ cartCount, lastAdded, addToCart, buyNow, openCart }}>
       {children}
       <span className="visually-hidden" role="status">
         {lastAdded && `${lastAdded.name} added to cart. ${cartCount} ${cartCount === 1 ? "item" : "items"} in cart.`}

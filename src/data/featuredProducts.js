@@ -20,11 +20,9 @@ export const featuredProducts = [
     video: turntable(floralVideo, floralPoster),
   },
   {
+    ...products.find((product) => product.id === 51),
     id: "sweater",
-    name: "Navy & Beige Crochet Sweater",
-    category: "boys",
     color: "Navy and beige",
-    price: 3900,
     video: turntable(sweaterVideo, sweaterPoster),
   },
   {

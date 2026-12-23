@@ -17,7 +17,7 @@ export default function BestSellers() {
           </button>
         </header>
         <div className="grid best-sellers__grid">
-          {bestSellers.map((product) => <ProductCard key={product.id} product={product} />)}
+          {bestSellers.map((product) => <ProductCard key={product.id} product={product} featured />)}
         </div>
         <div className="best-sellers__all">
           <Link className="link-btn" to="/shop">See all products</Link>

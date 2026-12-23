@@ -40,7 +40,7 @@ const girls = {
 const boys = {
   ...collection("boys", "Boys", productsIn("boys")),
   children: [
-    collection("boys-sweaters", "Sweaters", productsWithIds(28, 29, 30, 31)),
+    collection("boys-sweaters", "Sweaters", productsWithIds(28, 29, 30, 31, 51)),
     collection("boys-waistcoats", "Waistcoats"),
     collection("boys-shawls", "Shawls"),
     collection("boys-mufflers", "Mufflers"),
