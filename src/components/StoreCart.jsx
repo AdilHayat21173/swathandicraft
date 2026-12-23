@@ -108,13 +108,8 @@ export function StoreCart({ children }) {
     dialogRef.current.showModal();
   }
 
-  function buyNow({ id }) {
-    setCart((current) => current[id] ? current : { ...current, [id]: 1 });
-    openCart();
-  }
-
   return (
-    <CartContext.Provider value={{ cartCount, lastAdded, addToCart, buyNow, openCart }}>
+    <CartContext.Provider value={{ cartCount, lastAdded, addToCart, openCart }}>
       {children}
       <span className="visually-hidden" role="status">
         {lastAdded && `${lastAdded.name} added to cart. ${cartCount} ${cartCount === 1 ? "item" : "items"} in cart.`}

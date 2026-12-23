@@ -72,8 +72,6 @@
   gap: clamp(.65rem, 1.4vw, 1.15rem);
 }
 .catalog-products__grid--compact .card { --card-inset: .65rem; --card-text-size: .87rem; }
-.catalog-products__grid--compact .card__add { min-inline-size: 5rem; padding-inline: .65rem; font-size: .7rem; }
-.catalog-products__grid--compact .card__buy { padding-inline: .7rem; font-size: .7rem; }
 
 @media (max-width: 620px) {
   .catalog-toolbar { font-size: .89rem; }
