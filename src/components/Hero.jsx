@@ -57,7 +57,7 @@ function ProductPreview({ product, onClose }) {
         </button>
         <div className="hero-preview__gallery">
           <div className="hero-preview__photo">
-            <ProductVideo source={product.video} playing={playing} label={product.name} preload="metadata" />
+            <ProductVideo source={product.video} playing={playing} label={product.name} />
           </div>
         </div>
         <div className="hero-preview__details">
@@ -258,7 +258,7 @@ export default function Hero() {
               onClick={(event) => openPreview(event, slot)}
             >
               <span className="featured-hero__product">
-                <ProductVideo source={product.video} playing={videoPlaying} preload={isCurrent ? "metadata" : "none"} />
+                <ProductVideo source={product.video} playing={videoPlaying} priority={isCurrent} />
                 <span className="featured-hero__tag" aria-hidden="true">{formatPrice(product.price)}</span>
               </span>
             </button>

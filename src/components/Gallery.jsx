@@ -21,7 +21,7 @@ export default function Gallery() {
         <a className="link-btn" href={site.instagram} target="_blank" rel="noreferrer">Follow us on Instagram</a>
       </div>
       <div className="gallery">
-        {pics.map((src, i) => <img key={i} src={src} alt="" loading="lazy" />)}
+        {pics.map((src, i) => <img key={i} src={src} alt="" loading="lazy" decoding="async" />)}
       </div>
     </section>
   );

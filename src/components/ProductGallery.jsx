@@ -21,7 +21,7 @@ export default function ProductGallery({ product, color }) {
       {showVideo ? (
         <ProductVideo source={{ ...product.video, poster: product.video.poster ?? product.image }} playing label={`${product.name} video`} />
       ) : (
-        <img className="product-photo" src={photos[index]}
+        <img className="product-photo" src={photos[index]} loading="eager" fetchPriority="high" decoding="async"
           alt={photos.length > 1 ? `${product.name}, image ${index + 1} of ${photos.length}` : product.name} />
       )}
       {photos.length > 1 && (

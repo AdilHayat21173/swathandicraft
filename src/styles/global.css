@@ -22,6 +22,7 @@ h1, h2, h3, h4, h5, h6 { color: var(--maroon); }
 h1, h2, h3 { line-height: 1.15; margin: 0; }
 :focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
 .container { width: min(1180px, 92%); margin-inline: auto; }
+.route-loading { min-block-size: 45vh; padding-block: 2rem; color: var(--muted); }
 
 .btn { display: inline-block; border: 0; border-radius: 6px; padding: .75rem 1.2rem; background: var(--maroon); color: var(--white); font-weight: 700; text-decoration: none; }
 .btn:hover { background: var(--maroon-hover); }
@@ -245,7 +246,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
   border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
   background: var(--paper);
 }
-.card__img > img { width: 100%; height: 100%; object-fit: cover; }
+.card__img > .product-photo { width: 100%; height: 100%; object-fit: cover; }
 
 @media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   .product-photo {

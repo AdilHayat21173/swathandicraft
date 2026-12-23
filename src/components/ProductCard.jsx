@@ -44,7 +44,7 @@ export default function ProductCard({ product, featured = false }) {
       <div className="card__img" ref={imageFrame}>
         {product.video ? (
           <>
-            <ProductVideo source={{ ...product.video, poster: product.video.poster ?? product.image }} playing={playing} preload="metadata" />
+            <ProductVideo source={{ ...product.video, poster: product.video.poster ?? product.image }} playing={playing} />
             <button className="card__video" type="button" aria-label={`${playing ? "Pause" : "Play"} video for ${product.name}`}
               onClick={() => setPlaying((current) => !current)}>
               {playing ? "Pause video" : "Play video"}

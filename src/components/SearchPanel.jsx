@@ -56,7 +56,7 @@ export default function SearchPanel({ onClose }) {
       }}>
         {matches.map((item) => (
           <Link key={item.id} to={`/product/${item.id}`} onClick={() => { save(query); onClose(); }}>
-            <img src={item.image} alt="" width="44" height="52" /><span>{item.name}<small>{formatPrice(item.price)}</small></span>
+            <img src={item.image} alt="" width="44" height="52" loading="lazy" decoding="async" /><span>{item.name}<small>{formatPrice(item.price)}</small></span>
           </Link>
         ))}
         {categories.map((category) => <Link key={category.id} to={`/category/${category.id}`} onClick={onClose}>{category.label} <small>Collection</small></Link>)}

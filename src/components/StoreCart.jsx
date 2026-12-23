@@ -69,7 +69,7 @@ function CartDialog({ dialogRef, cart, onRemove }) {
           <ul className="store-cart__items">
             {items.map(({ key, name, image, price, quantity, color, size }) => (
               <li key={key}>
-                <img src={image} alt="" width="60" height="60" />
+                <img src={image} alt="" width="60" height="60" loading="lazy" decoding="async" />
                 <div>
                   <strong>{name}</strong>
                   {(color || size) && <span>{[color, size && `Size ${size}`].filter(Boolean).join(" · ")}</span>}

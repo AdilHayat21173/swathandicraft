@@ -35,7 +35,7 @@ function CollectionLink({ collection, selected, hidden, preview = true }) {
       onPointerLeave={video ? () => setPlaying(false) : undefined}>
       <span className="shop-categories__circle">
         <span className="shop-categories__media">
-          {video ? <ProductVideo source={video} playing={playing} /> : (
+          {video ? <ProductVideo source={{ ...video, poster: video.poster ?? image }} playing={playing} /> : (
             image ? <img src={image} alt="" loading="lazy" decoding="async" data-cutout={cutout} /> : (
               <Icon size={30}><path d="M4 8l8-4 8 4-8 4-8-4Zm0 4 8 4 8-4M4 16l8 4 8-4" /></Icon>
             )

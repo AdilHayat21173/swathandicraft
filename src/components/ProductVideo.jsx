@@ -11,21 +11,28 @@ function hasTransparency(video) {
   return context.getImageData(0, 0, 1, 1).data[3] < 16;
 }
 
-export default function ProductVideo({ source, playing, label, preload = "auto" }) {
+export default function ProductVideo({ source, playing, label, priority = false }) {
   const videoRef = useRef(null);
-  const [unavailable, setUnavailable] = useState(false);
+  const [startedSource, setStartedSource] = useState(null);
+  const [failedSource, setFailedSource] = useState(null);
+  const unavailable = failedSource === source.src;
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    if (playing) video.play().catch(() => {});
-    else if (video.currentTime > 0) video.currentTime = 0;
+    if (playing) {
+      setStartedSource(source.src);
+      video.play().catch(() => {});
+    } else if (video.currentTime > 0) video.currentTime = 0;
     return () => video.pause();
   }, [playing, source.src, unavailable]);
 
-  if (unavailable && source.poster) {
-    return <img className="product-video" src={source.poster} alt={label ?? ""} />;
+  if (unavailable || (!playing && startedSource !== source.src)) {
+    return source.poster ? (
+      <img className="product-video" src={source.poster} alt={label ?? ""}
+        loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" />
+    ) : null;
   }
 
   return (
@@ -37,13 +44,13 @@ export default function ProductVideo({ source, playing, label, preload = "auto" 
       muted
       playsInline
       loop
-      preload={preload}
+      preload="none"
       aria-hidden={!label}
       aria-label={label}
       onLoadedData={source.transparent ? (event) => {
-        if (!hasTransparency(event.currentTarget)) setUnavailable(true);
+        if (!hasTransparency(event.currentTarget)) setFailedSource(source.src);
       } : undefined}
-      onError={source.poster ? () => setUnavailable(true) : undefined}
+      onError={() => setFailedSource(source.src)}
     />
   );
 }
