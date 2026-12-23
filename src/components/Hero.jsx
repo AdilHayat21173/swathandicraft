@@ -8,7 +8,7 @@ import WhatsAppIcon from "./WhatsAppIcon.jsx";
 import "../styles/featured-hero.css";
 
 const productCount = featuredProducts.length;
-const slideDelay = 7000;
+const slideDelay = 3000;
 const slideDuration = 520;
 const buffer = Math.floor(productCount / 2) + 1;
 const offsets = Array.from({ length: 2 * buffer + 1 }, (_, index) => index - buffer);
@@ -85,28 +85,26 @@ export default function Hero() {
   const [activeSlot, setActiveSlot] = useState(0);
   const [slideDistance, setSlideDistance] = useState(1);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [motionAllowed, setMotionAllowed] = useState(false);
-  const [mobile, setMobile] = useState(false);
+  const [autoRotateCenter, setAutoRotateCenter] = useState(false);
   const [hoveredSlot, setHoveredSlot] = useState(null);
   const [pointerDown, setPointerDown] = useState(false);
   const activeIndex = productIndex(activeSlot);
   const activeProduct = featuredProducts[activeIndex];
-  const autoplayStopped = autoplayPaused || keyboardFocus || previewOpen || hoveredSlot !== null || pointerDown;
-  const canAdvance = motionAllowed && !autoplayStopped;
+  const canAdvance = motionAllowed && !keyboardFocus && !previewOpen && !pointerDown;
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mobileLayout = window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)");
+    const touchLayout = window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)");
     let inView = false;
 
     function updateMotion() {
       setMotionAllowed(inView && !document.hidden && !reducedMotion.matches);
-      setMobile(mobileLayout.matches);
+      setAutoRotateCenter(touchLayout.matches);
     }
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -117,13 +115,13 @@ export default function Hero() {
     updateMotion();
     document.addEventListener("visibilitychange", updateMotion);
     reducedMotion.addEventListener("change", updateMotion);
-    mobileLayout.addEventListener("change", updateMotion);
+    touchLayout.addEventListener("change", updateMotion);
 
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", updateMotion);
       reducedMotion.removeEventListener("change", updateMotion);
-      mobileLayout.removeEventListener("change", updateMotion);
+      touchLayout.removeEventListener("change", updateMotion);
     };
   }, []);
 
@@ -208,7 +206,7 @@ export default function Hero() {
     <section
       className="featured-hero"
       aria-labelledby="hero-title"
-      onFocusCapture={(event) => setKeyboardFocus(event.target.matches(":focus-visible:not(.featured-hero__autoplay)"))}
+      onFocusCapture={(event) => setKeyboardFocus(event.target.matches(":focus-visible"))}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setKeyboardFocus(false);
       }}
@@ -238,8 +236,7 @@ export default function Hero() {
           const product = featuredProducts[productIndex(slot)];
           const isCurrent = offset === 0;
           const isVisible = Math.abs(offset) <= 1 && (productCount !== 2 || offset >= 0);
-          const shouldRotate = mobile ? isCurrent && !autoplayPaused && !keyboardFocus : hoveredSlot === slot;
-          const videoPlaying = isVisible && shouldRotate && motionAllowed && !previewOpen && !pointerDown;
+          const videoPlaying = canAdvance && isVisible && (hoveredSlot === slot || (autoRotateCenter && isCurrent));
 
           return (
             <button
@@ -276,20 +273,15 @@ export default function Hero() {
               <ArrowButton direction="left" label="Previous product" onClick={() => move(-1)} />
               <ArrowButton direction="right" label="Next product" onClick={() => move(1)} />
             </div>
-            <div className="featured-hero__pager">
-              <div className="featured-hero__pagination" role="group" aria-label="Select a featured product">
-                {featuredProducts.map((product, index) => (
-                  <button key={product.id} type="button" aria-label={`Center ${product.name}`} aria-current={activeIndex === index} onClick={() => selectProduct(index)} />
-                ))}
-              </div>
-              <button className="featured-hero__autoplay" type="button" aria-label={autoplayPaused ? "Play featured products" : "Pause featured products"} onClick={() => setAutoplayPaused((paused) => !paused)}>
-                <Icon size={16}><path d={autoplayPaused ? "m9 5 11 7-11 7Z" : "M9 5v14m6-14v14"} /></Icon>
-              </button>
+            <div className="featured-hero__pagination" role="group" aria-label="Select a featured product">
+              {featuredProducts.map((product, index) => (
+                <button key={product.id} type="button" aria-label={`Center ${product.name}`} aria-current={activeIndex === index} onClick={() => selectProduct(index)} />
+              ))}
             </div>
           </div>
         )}
         <div className="featured-hero__info">
-          <div aria-live={autoplayStopped ? "polite" : "off"} aria-atomic="true">
+          <div aria-live={canAdvance ? "off" : "polite"} aria-atomic="true">
             <h2>{activeProduct.name}</h2>
             <p className="featured-hero__price">{formatPrice(activeProduct.price)}</p>
           </div>

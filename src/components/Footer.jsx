@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { site } from "../data/site.js";
 import { navigationCategories } from "../data/categories.js";
 import Icon from "./Icon.jsx";
-import WhatsAppIcon from "./WhatsAppIcon.jsx";
 import "../styles/footer.css";
 
 const exploreLinks = [
@@ -11,6 +10,10 @@ const exploreLinks = [
   { to: "/shop?view=offers", label: "Offers" },
   { to: "/#about", label: "About Us" },
 ];
+
+function scrollToTop() {
+  window.scrollTo({ top: 0 });
+}
 
 export default function Footer() {
   return (
@@ -57,18 +60,17 @@ export default function Footer() {
               <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>
               <a href={`mailto:${site.email}`}>{site.email}</a>
             </address>
-            <a className="site-footer__chat" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer">
-              <WhatsAppIcon size={20} />
-              <span>Order on WhatsApp</span>
-            </a>
           </div>
         </div>
         <div className="site-footer__bottom">
           <div className="site-footer__credits container">
             <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
-            <button type="button" className="site-footer__back" onClick={() => window.scrollTo({ top: 0 })}>
-              Back to top <Icon size={15}><path d="M12 19V5m-5 5 5-5 5 5" /></Icon>
-            </button>
+            <div className="site-footer__actions">
+            
+              <button type="button" className="site-footer__back" onClick={scrollToTop}>
+                Back to top <Icon size={15}><path d="M12 19V5m-5 5 5-5 5 5" /></Icon>
+              </button>
+            </div>
           </div>
         </div>
       </div>
