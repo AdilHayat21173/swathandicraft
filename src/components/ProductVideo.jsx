@@ -11,7 +11,7 @@ function hasTransparency(video) {
   return context.getImageData(0, 0, 1, 1).data[3] < 16;
 }
 
-export default function ProductVideo({ source, playing, label, priority = false }) {
+export default function ProductVideo({ source, playing, label, priority = false, onComplete }) {
   const videoRef = useRef(null);
   const [startedSource, setStartedSource] = useState(null);
   const [failedSource, setFailedSource] = useState(null);
@@ -20,13 +20,23 @@ export default function ProductVideo({ source, playing, label, priority = false 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    let cancelled = false;
 
     if (playing) {
       setStartedSource(source.src);
-      video.play().catch(() => {});
+      video.play().catch((error) => {
+        if (!cancelled && onComplete && error.name !== "AbortError") setFailedSource(source.src);
+      });
     } else if (video.currentTime > 0) video.currentTime = 0;
-    return () => video.pause();
-  }, [playing, source.src, unavailable]);
+    return () => {
+      cancelled = true;
+      video.pause();
+    };
+  }, [playing, source.src, unavailable, onComplete]);
+
+  useEffect(() => {
+    if (unavailable && playing) onComplete?.();
+  }, [unavailable, playing, onComplete]);
 
   if (unavailable || (!playing && startedSource !== source.src)) {
     return source.poster ? (
@@ -43,7 +53,8 @@ export default function ProductVideo({ source, playing, label, priority = false 
       poster={source.poster}
       muted
       playsInline
-      loop
+      loop={!onComplete}
+      onEnded={onComplete}
       preload="none"
       aria-hidden={!label}
       aria-label={label}

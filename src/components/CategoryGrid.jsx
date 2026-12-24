@@ -61,12 +61,13 @@ function CategoryControls({ className, count, label, onMove, autoAdvance = false
   );
 }
 
-function useCategoryRotation(count) {
+function useCategoryRotation(count, delay) {
   const viewportRef = useRef(null);
   const [activeSlot, setActiveSlot] = useState(0);
   const [motionAllowed, setMotionAllowed] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
-  const autoAdvance = count > 1 && motionAllowed && !keyboardFocus;
+  const [hovering, setHovering] = useState(false);
+  const autoAdvance = count > 1 && motionAllowed && !keyboardFocus && !hovering;
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -94,14 +95,15 @@ function useCategoryRotation(count) {
   useEffect(() => {
     if (!autoAdvance) return;
 
-    const timer = window.setTimeout(() => setActiveSlot((slot) => slot + 1), 3000);
+    const timer = window.setTimeout(() => setActiveSlot((slot) => slot + 1), delay);
     return () => window.clearTimeout(timer);
-  }, [activeSlot, autoAdvance]);
+  }, [activeSlot, autoAdvance, delay]);
 
   return {
     activeSlot,
     autoAdvance,
     viewportRef,
+    setHovering,
     indexAt: (offset) => (((activeSlot + offset) % count) + count) % count,
     move: (offset) => setActiveSlot((slot) => slot + offset),
     focusHandlers: {
@@ -115,7 +117,7 @@ function useCategoryRotation(count) {
 
 function MobileCategoryCarousel({ collections }) {
   const count = collections.length;
-  const { autoAdvance, viewportRef, indexAt, move, focusHandlers } = useCategoryRotation(count);
+  const { autoAdvance, viewportRef, indexAt, move, focusHandlers } = useCategoryRotation(count, 5000);
   const positions = count > 2 ? [-1, 0, 1] : collections.map((_, index) => index);
 
   return (
@@ -138,12 +140,16 @@ function MobileCategoryCarousel({ collections }) {
 
 function DesktopCategoryCarousel({ collections }) {
   const count = collections.length;
-  const { activeSlot, autoAdvance, viewportRef, indexAt, move, focusHandlers } = useCategoryRotation(count);
+  const { activeSlot, autoAdvance, viewportRef, setHovering, indexAt, move, focusHandlers } = useCategoryRotation(count, 3000);
   const radius = Math.min(5, Math.floor(count / 2) + 1);
 
   return (
     <div className="shop-categories-desktop" {...focusHandlers}>
-      <ul className="shop-categories-desktop__row" ref={viewportRef}>
+      <ul className="shop-categories-desktop__row" ref={viewportRef}
+        onPointerOver={(event) => {
+          if (event.pointerType !== "touch") setHovering(Boolean(event.target.closest(".shop-categories__link")));
+        }}
+        onPointerLeave={() => setHovering(false)}>
         {Array.from({ length: 2 * radius + 1 }, (_, index) => {
           const offset = index - radius;
           const slot = activeSlot + offset;

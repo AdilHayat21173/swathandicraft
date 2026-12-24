@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { featuredProducts } from "../data/featuredProducts.js";
 import { site } from "../data/site.js";
@@ -9,6 +9,7 @@ import "../styles/featured-hero.css";
 
 const productCount = featuredProducts.length;
 const slideDelay = 3000;
+const mobileSlideDelay = 5000;
 const slideDuration = 520;
 const buffer = Math.floor(productCount / 2) + 1;
 const offsets = Array.from({ length: 2 * buffer + 1 }, (_, index) => index - buffer);
@@ -90,9 +91,23 @@ export default function Hero() {
   const [autoRotateCenter, setAutoRotateCenter] = useState(false);
   const [hoveredSlot, setHoveredSlot] = useState(null);
   const [pointerDown, setPointerDown] = useState(false);
+  const [mobileDelayElapsed, setMobileDelayElapsed] = useState(false);
+  const [mobileSpinComplete, setMobileSpinComplete] = useState(false);
   const activeIndex = productIndex(activeSlot);
   const activeProduct = featuredProducts[activeIndex];
-  const canAdvance = motionAllowed && !keyboardFocus && !previewOpen && !pointerDown;
+  const canPlay = motionAllowed && !keyboardFocus && !previewOpen && !pointerDown;
+  const canAdvance = canPlay && hoveredSlot === null;
+  const finishMobileSpin = useCallback(() => setMobileSpinComplete(true), []);
+
+  const move = useCallback((direction) => {
+    if (!direction) return;
+
+    setHoveredSlot(null);
+    setMobileDelayElapsed(false);
+    setMobileSpinComplete(false);
+    setSlideDistance(Math.abs(direction));
+    setActiveSlot((slot) => slot + direction);
+  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -129,19 +144,15 @@ export default function Hero() {
     if (!canAdvance || productCount < 2) return;
 
     const timer = window.setTimeout(() => {
-      setSlideDistance(1);
-      setActiveSlot((slot) => slot + 1);
-    }, slideDelay);
+      if (autoRotateCenter) setMobileDelayElapsed(true);
+      else move(1);
+    }, autoRotateCenter ? mobileSlideDelay : slideDelay);
     return () => window.clearTimeout(timer);
-  }, [activeSlot, canAdvance]);
+  }, [activeSlot, autoRotateCenter, canAdvance, move]);
 
-  function move(direction) {
-    if (!direction) return;
-
-    setHoveredSlot(null);
-    setSlideDistance(Math.abs(direction));
-    setActiveSlot((slot) => slot + direction);
-  }
+  useEffect(() => {
+    if (canAdvance && autoRotateCenter && mobileDelayElapsed && mobileSpinComplete && productCount > 1) move(1);
+  }, [autoRotateCenter, canAdvance, mobileDelayElapsed, mobileSpinComplete, move]);
 
   function startDrag(event) {
     if (productCount < 2 || !event.isPrimary || event.button !== 0) return;
@@ -195,6 +206,8 @@ export default function Hero() {
   function openPreview(event, slot) {
     event.currentTarget.focus({ preventScroll: true });
     setHoveredSlot(null);
+    setMobileDelayElapsed(false);
+    setMobileSpinComplete(false);
     setSlideDistance(1);
     setActiveSlot(slot);
     setPreviewOpen(true);
@@ -236,7 +249,8 @@ export default function Hero() {
           const product = featuredProducts[productIndex(slot)];
           const isCurrent = offset === 0;
           const isVisible = Math.abs(offset) <= 1 && (productCount !== 2 || offset >= 0);
-          const videoPlaying = canAdvance && isVisible && (hoveredSlot === slot || (autoRotateCenter && isCurrent));
+          const mobileSpin = autoRotateCenter && isCurrent && hoveredSlot === null;
+          const videoPlaying = canPlay && isVisible && (hoveredSlot === slot || (mobileSpin && !mobileSpinComplete));
 
           return (
             <button
@@ -258,7 +272,8 @@ export default function Hero() {
               onClick={(event) => openPreview(event, slot)}
             >
               <span className="featured-hero__product">
-                <ProductVideo source={product.video} playing={videoPlaying} priority={isCurrent} />
+                <ProductVideo source={product.video} playing={videoPlaying} priority={isCurrent}
+                  onComplete={mobileSpin ? finishMobileSpin : undefined} />
                 <span className="featured-hero__tag" aria-hidden="true">{formatPrice(product.price)}</span>
               </span>
             </button>
