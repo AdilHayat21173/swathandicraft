@@ -1,0 +1,12 @@
+project_id = "swatihandicraft"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/admin", "http://127.0.0.1:5173/admin"]
+enable_signup = false
+
+[storage]
+file_size_limit = "50MiB"
+
+[functions.storefront]
+verify_jwt = false
