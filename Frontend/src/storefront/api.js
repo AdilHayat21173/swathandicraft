@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 const url = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, "");
-const expressUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
+export const expressUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
 const storefrontUrl = expressUrl ? `${expressUrl}/api/storefront` : `${url}/functions/v1/storefront`;
 export const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const initialAuthType = new URLSearchParams(window.location.hash.slice(1)).get("type");

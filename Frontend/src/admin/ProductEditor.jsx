@@ -1,7 +1,9 @@
 import { useId, useState } from "react";
 import { AdminIcon } from "./AdminChrome.jsx";
 import { Field, Images, Select } from "./EditorFields.jsx";
+import StockPanel from "./orders/StockPanel.jsx";
 import ProductMedia from "./ProductMedia.jsx";
+import { shopAvailable } from "../shop/api.js";
 import { availability, availabilityOptions, availableSlug, categoryCollections, productCollections } from "./productData.js";
 
 export const productFormId = "admin-product-editor";
@@ -40,11 +42,10 @@ function SizeEditor({ sizes = [], onChange }) {
       <Field label="New size" value={label} onChange={setLabel} />
       <button type="button" disabled={!label.trim() || sizes.some((item) => item.label === label.trim())} onClick={add}>Add</button>
     </div>}
-    {sizes.length > 0 && <details className="admin-stock-details">
-      <summary>Stock and size order</summary>
+    {sizes.length > 1 && <details className="admin-stock-details">
+      <summary>Size order</summary>
       {sizes.map((item, index) => <div className="admin-add" key={item.label}>
-        <Field label={`${item.label} stock`} numeric min="0" step="1" value={item.stock}
-          onChange={(stock) => onChange(sizes.map((size, position) => position === index ? { ...size, stock: stock ?? undefined } : size))} />
+        <span>{item.label}</span>
         <VariantOrder values={sizes} index={index} name={`size ${item.label}`} onChange={onChange} />
       </div>)}
     </details>}
@@ -161,6 +162,7 @@ export default function ProductEditor({ content, form, changeForm, adding, onSav
         <section className="admin-panel admin-product-card"><h2>Pricing &amp; availability</h2><div className="admin-fields">{price}{stock}{tag}{sizeGuide}</div></section>
         <section className="admin-panel admin-product-card"><h2>Variants</h2>{variants}</section>
       </>}
+      {!adding && shopAvailable && <StockPanel product={content.products.find(({ id }) => id === product.id) ?? product} />}
     </div>
     <ProductMedia product={product} adding={adding} updateProduct={updateProduct} refreshMedia={refreshMedia} onUploadStatus={onUploadStatus} />
   </form>;

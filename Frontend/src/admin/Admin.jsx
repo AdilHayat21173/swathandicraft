@@ -8,6 +8,11 @@ import ProductsList from "./ProductsList.jsx";
 import ProductEditor, { productFormId } from "./ProductEditor.jsx";
 import { blankProduct, mergeProduct, removeProducts } from "./productData.js";
 import { HomeEditor, SettingsEditor } from "./HomeEditor.jsx";
+import OrdersSection, { ordersPath, ordersScreen } from "./orders/OrdersSection.jsx";
+import AnalyticsSection, { analyticsPath } from "./analytics/AnalyticsSection.jsx";
+import DiscountsSection, { discountsScreen } from "./discounts/DiscountsSection.jsx";
+import CustomersSection, { customersScreen } from "./customers/CustomersSection.jsx";
+import { adminShopRequest, shopAvailable } from "../shop/api.js";
 import MediaLibrary from "./MediaLibrary.jsx";
 import "./admin.css";
 
@@ -104,7 +109,7 @@ function DraftPreview({ content, assets, path }) {
   return <iframe ref={frame} className="admin-preview" title="Draft storefront preview" src={`${path}?admin-preview=1`} onLoad={sendSnapshot} />;
 }
 
-function Dashboard({ signOut, changePassword }) {
+function Dashboard({ signOut, changePassword, access }) {
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
   const [assets, setAssets] = useState([]);
@@ -253,6 +258,11 @@ function Dashboard({ signOut, changePassword }) {
     {saved.canRestore && <button type="button" disabled={unsaved || busy || anyUploading} onClick={() => submit("restore")}>Restore previous</button>}
   </>;
 
+  const orders = ordersScreen(route);
+  if (orders) return <AdminChrome screen={orders.screen} signOut={signOut} changePassword={changePassword}><OrdersSection {...access} /></AdminChrome>;
+  if (customersScreen(route)) return <AdminChrome screen="customers" signOut={signOut} changePassword={changePassword}><CustomersSection /></AdminChrome>;
+  if (discountsScreen(route)) return <AdminChrome screen="discounts" signOut={signOut} changePassword={changePassword}><DiscountsSection /></AdminChrome>;
+  if (route === analyticsPath) return <AdminChrome screen="analytics" signOut={signOut} changePassword={changePassword}><AnalyticsSection /></AdminChrome>;
   if (screen === "unknown") return <Navigate to={productsPath} replace />;
   return <AdminChrome screen={screen} signOut={signOut} changePassword={changePassword}>
     {!saved && !error && <p role="status">Loading dashboard…</p>}
@@ -308,6 +318,24 @@ function Dashboard({ signOut, changePassword }) {
   </AdminChrome>;
 }
 
+// Chooses what an account sees. The server checks the role again on every request.
+function Workspace({ signOut, changePassword }) {
+  const [access, setAccess] = useState(shopAvailable ? null : { role: "admin", emailReady: false });
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!shopAvailable) return;
+    let active = true;
+    // If orders are not set up yet, the dashboard keeps working as before.
+    adminShopRequest("/me").catch(() => ({ role: "admin", emailReady: false })).then((value) => { if (active) setAccess(value); });
+    return () => { active = false; };
+  }, []);
+  if (!access) return <p className="admin-auth" role="status">Loading dashboard…</p>;
+  if (access.role === "admin") return <Dashboard signOut={signOut} changePassword={changePassword} access={access} />;
+  const orders = ordersScreen(pathname.replace(/\/$/, ""));
+  if (!orders) return <Navigate to={ordersPath} replace />;
+  return <AdminChrome staff screen={orders.screen} signOut={signOut} changePassword={changePassword}><OrdersSection {...access} /></AdminChrome>;
+}
+
 export default function Admin() {
   const [session, setSession] = useState(undefined);
   const [changePassword, setChangePassword] = useState(settingInitialPassword);
@@ -332,7 +360,7 @@ export default function Admin() {
   return <main className="admin">
     {authError && <p className="admin-status" role="alert">{authError}</p>}
     {session && <div hidden={changePassword}>
-      <Dashboard key={session.user.id} signOut={signOut} changePassword={() => setChangePassword(true)} />
+      <Workspace key={session.user.id} signOut={signOut} changePassword={() => setChangePassword(true)} />
     </div>}
     {(!session || changePassword) && <div className="admin-auth">
       <header className="admin-auth-heading"><h1>Swati Handicraft Admin</h1><Link to="/">View storefront</Link></header>

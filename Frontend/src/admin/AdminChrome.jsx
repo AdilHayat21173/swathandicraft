@@ -30,12 +30,17 @@ const paths = {
   eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
   file: "M6 2h8l5 5v15H6zM14 2v5h5M9 13h7m-7 4h7",
   user: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0",
+  users: "M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM1 21a7 7 0 0 1 14 0M16 3.2a4 4 0 0 1 0 7.6M18 14.5a7 7 0 0 1 5 6.5",
+  chart: "M4 3v18h17M9 17v-5m5 5V7m5 10v-7",
+  tag: "M3 3h9l9 9-9 9-9-9V3ZM7.5 7.5h.01",
   more: "M12 5h.01M12 12h.01M12 19h.01",
+  receipt: "M5 2v20l3-2 2 2 2-2 2 2 2-2 3 2V2l-3 2-2-2-2 2-2-2-2 2-3-2ZM8 9h8m-8 4h8",
+  cart: "M3 4h2l2.4 11h10.2L20 7H6.2M9 20h.01M17 20h.01",
   dots: "M5 12h.01M12 12h.01M19 12h.01",
 };
 
 export function AdminIcon({ name, size = 22 }) {
-  return <svg width={size} height={size} viewBox={name === "settings" ? "0 1 24 26" : "0 0 24 24"}
+  return <svg width={`${size / 16}rem`} height={`${size / 16}rem`} viewBox={name === "settings" ? "0 1 24 26" : "0 0 24 24"}
     fill="none" stroke="currentColor" strokeWidth={["dots", "more", "grip"].includes(name) ? 3 : 1.8}
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     <path d={paths[name]} />
@@ -44,7 +49,7 @@ export function AdminIcon({ name, size = 22 }) {
 }
 
 function YarnMark() {
-  return <svg width="72" height="40" viewBox="0 0 72 40" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true" focusable="false">
+  return <svg width="4.5rem" height="2.5rem" viewBox="0 0 72 40" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true" focusable="false">
     <circle cx="36" cy="19" r="16" />
     <path d="M22 12c9-4 20-3 28 3M20.5 17c10-4 22-2 30 5M21 23c9-3 19-1 26 6M27 6c-3 9-1 20 6 28M34 3c-3 10 0 22 8 31M42 4c-2 8 0 17 7 24M4 36c14 2 26 2 38-1M50 27 65 9m0 0a3 3 0 1 1 3-3" />
   </svg>;
@@ -55,25 +60,43 @@ export const addProductPath = `${productsPath}/new`;
 export const editProductPath = (id) => `${productsPath}/${id}/edit`;
 
 const sections = [
+  ["Customers", "/admin/customers", "users"],
+  ["Discounts", "/admin/discounts", "tag"],
+  ["Analytics", "/admin/analytics", "chart"],
   ["Categories", "/admin/categories", "layers"],
   ["Homepage", "/admin/homepage", "home"],
   ["Store settings", "/admin/settings", "settings"],
   ["Media Library", "/admin/media", "image"],
 ];
 
-export function AdminChrome({ screen, signOut, changePassword, children }) {
+const orderSections = [
+  ["orders", "All orders", "/admin/orders", "receipt"],
+  ["drafts", "Drafts", "/admin/orders/drafts", "file"],
+  ["abandoned", "Abandoned checkouts", "/admin/orders/abandoned", "cart"],
+  ["checkout-settings", "Payment & shipping", "/admin/orders/settings", "settings"],
+];
+
+export function AdminChrome({ screen, signOut, changePassword, staff = false, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const productsOpen = ["products", "add", "edit"].includes(screen);
-  const page = screen === "add" ? "Add product" : screen === "edit" ? "Edit product"
+  const orders = orderSections.find(([id]) => id === screen);
+  const homePath = staff ? "/admin/orders" : productsPath;
+  const page = orders ? orders[1] : screen === "add" ? "Add product" : screen === "edit" ? "Edit product"
     : productsOpen ? "Products" : sections.find(([, path]) => path.endsWith(`/${screen}`))?.[0] ?? "Dashboard";
   const close = () => setMenuOpen(false);
   return <div className="admin-shell" data-menu-open={menuOpen}>
     <aside className="admin-sidebar" id="admin-navigation">
-      <Link className="admin-brand" to={productsPath} onClick={close}>
+      <Link className="admin-brand" to={homePath} onClick={close}>
         <YarnMark /><strong>Swati Handicraft</strong><span>Handmade in Swat</span>
       </Link>
       <nav className="admin-sections" aria-label="Admin navigation">
-        <Link className="admin-nav-link" data-active={productsOpen || undefined} to={productsPath} onClick={close}>
+        <Link className="admin-nav-link" data-active={Boolean(orders) || undefined} to="/admin/orders" onClick={close}>
+          <AdminIcon name="receipt" /> Orders {orders && <AdminIcon name="chevron" size={16} />}
+        </Link>
+        {orders && <div className="admin-product-nav">{orderSections.filter(([id]) => !staff || id !== "checkout-settings").map(([id, name, path, icon]) => (
+          <Link key={id} to={path} onClick={close} aria-current={screen === id ? "page" : undefined}><AdminIcon name={icon} size={17} /> {name}</Link>
+        ))}</div>}
+        {!staff && <><Link className="admin-nav-link" data-active={productsOpen || undefined} to={productsPath} onClick={close}>
           <AdminIcon name="box" /> Products {productsOpen && <AdminIcon name="chevron" size={16} />}
         </Link>
         {productsOpen && <div className="admin-product-nav">
@@ -84,7 +107,7 @@ export function AdminChrome({ screen, signOut, changePassword, children }) {
         </div>}
         {sections.map(([name, path, icon]) => <NavLink className="admin-nav-link" key={path} to={path} onClick={close}>
           <AdminIcon name={icon} /> {name}
-        </NavLink>)}
+        </NavLink>)}</>}
       </nav>
       <div className="admin-account">
         <strong><AdminIcon name="user" size={20} /> Account</strong>
@@ -99,7 +122,7 @@ export function AdminChrome({ screen, signOut, changePassword, children }) {
           <AdminIcon name={menuOpen ? "close" : "menu"} />
         </button>
         <nav className="admin-breadcrumb" aria-label="Breadcrumb">
-          <Link to={productsPath}>Admin</Link><span aria-hidden="true">/</span>
+          <Link to={homePath}>Admin</Link><span aria-hidden="true">/</span>
           {productsOpen && screen !== "products" && <><Link to={productsPath}>Products</Link><span aria-hidden="true">/</span></>}
           <strong aria-current="page">{page}</strong>
         </nav>

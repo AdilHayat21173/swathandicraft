@@ -2,6 +2,7 @@ import { useStorefront } from "../storefront/StorefrontContent.jsx";
 import { useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import Icon from "./Icon.jsx";
+import { useShop } from "../shop/ShopContext.jsx";
 import { CartIcon, useCart } from "./StoreCart.jsx";
 
 export default function Header() {
@@ -13,6 +14,7 @@ export default function Header() {
   const menuButton = useRef(null);
   const navigate = useNavigate();
   const { cartCount, openCart } = useCart();
+  const { config } = useShop();
   function close() {
     setMenuOpen(false);
     setOpenGroup(null);
@@ -57,9 +59,9 @@ export default function Header() {
           <button className="icon-btn" aria-label="Search" aria-expanded={searchOpen} onClick={() => setSearchOpen(!searchOpen)}>
             <Icon size={26}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></Icon>
           </button>
-          <Link className="icon-btn" to="/#contact" onClick={close} aria-label="My account">
+          {config?.login && <Link className="icon-btn header__account" to="/account" onClick={close} aria-label="My account">
             <Icon size={26}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></Icon>
-          </Link>
+          </Link>}
           <button className="icon-btn header__cart" type="button" aria-haspopup="dialog"
             aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`} onClick={() => { close(); openCart(); }}>
             <CartIcon size={26} />
@@ -126,6 +128,7 @@ export default function Header() {
           <Link className="pill pill--maroon" to="/shop?view=new-arrivals" onClick={close}>{site.arrivalsLabel}</Link>
           <Link className="pill pill--yellow" to="/shop?view=offers" onClick={close}>{site.offersLabel}</Link>
           <Link to="/#about" onClick={close}>{site.aboutLabel}</Link>
+          {config?.login && <Link className="nav__account" to="/account" onClick={close}>My account</Link>}
         </div>
       </nav>
     </header>

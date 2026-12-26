@@ -1,0 +1,16 @@
+.store-cart__discount { display: grid; gap: .3rem; }
+.store-cart__discount[aria-busy=true] { opacity: .55; }
+.store-cart__discount p { display: flex; justify-content: space-between; gap: .5rem; }
+.discount-code { display: grid; gap: .35rem; }
+.discount-code p { margin: 0; }
+.discount-code label { font-size: .93rem; font-weight: 600; }
+.discount-code > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+.discount-code input { min-width: 0; min-height: 44px; padding: .5rem .8rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--white); color: var(--ink); font: inherit; text-transform: uppercase; }
+.discount-code .btn { min-height: 44px; padding-block: .5rem; cursor: pointer; font: 700 .95rem var(--site-font); }
+.discount-code .btn:disabled { opacity: .55; cursor: default; }
+.discount-code__applied { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .35rem .8rem; border: 1px dashed var(--line-strong); border-radius: 6px; background: var(--white); }
+.discount-code__applied strong { display: block; overflow-wrap: anywhere; }
+.discount-code__applied small { color: #285a2e; font-size: .86rem; font-weight: 600; }
+.discount-code__applied[data-problem] strong { color: var(--muted); }
+.discount-code__applied .link-btn { min-height: 44px; padding: 0; }
+.discount-code .discount-code__error { color: var(--maroon); font-size: .88rem; }

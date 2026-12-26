@@ -1,0 +1,11 @@
+.admin-customer-none { color: var(--admin-muted); }
+.admin-customer-fixed { white-space: nowrap; }
+.admin .admin-customer-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-block-end: 1rem; }
+.admin-customer-stats dt, .admin-customer-contact dt { color: var(--admin-muted); font-size: .88rem; }
+.admin-customer-stats dd { margin: 0; font-size: 1.2rem; font-weight: 750; }
+.admin-customer-status { display: flex; flex-wrap: wrap; gap: .3rem; }
+.admin-customer-contact dl { display: grid; gap: .7rem; margin: 0; }
+.admin-customer-contact dd { margin: 0; }
+.admin-customer-contact a, .admin-customer-activity a { color: var(--admin-wine); }
+.admin .admin-customer-more { justify-self: start; }
+@media (max-width: 760px) { .admin .admin-customer-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -34,6 +34,45 @@ In production, host this folder on a Node.js host with `npm start`, set `CORS_OR
 
 3. Open the invite with the frontend configured, then set a password on `/admin`. Use that account to run the import. The browser only needs the project URL and publishable key. The function uses Supabase's built-in server credentials. [Supabase keys](https://supabase.com/docs/guides/getting-started/api-keys)
 
+## Orders, checkout and customer accounts
+
+These need the Express server. Until the migration is applied, the shop keeps taking orders on WhatsApp only.
+
+1. Back up the database from the Supabase dashboard. From `backend/`, preview the change, then apply it. The migration only adds tables and functions.
+
+   ```powershell
+   npx supabase db push --remote --dry-run
+   npx supabase db push --remote
+   ```
+
+   To undo it, run [`supabase/rollback/20261224010000_orders_down.sql`](supabase/rollback/20261224010000_orders_down.sql) in the SQL editor. **This deletes all orders and customers**, so export them first.
+
+   The later migration, `20261226010000_customers.sql`, adds the **Customers** section and creates customer records from existing orders. Its own [rollback](supabase/rollback/20261226010000_customers_down.sql) keeps all orders.
+
+   `20261226020000_analytics.sql` adds the **Analytics** section and an anonymous visit counter ([rollback](supabase/rollback/20261226020000_analytics_down.sql)).
+
+   `20261226030000_discounts.sql` adds the **Discounts** section and discount codes at checkout ([rollback](supabase/rollback/20261226030000_discounts_down.sql)).
+
+   `20261226040000_order_statuses.sql` lets shipping move back a step and a refund be undone ([rollback](supabase/rollback/20261226040000_order_statuses_down.sql)).
+
+2. Restart the server. In `/admin`, open **Orders → Payment & shipping** and enter the bank, JazzCash and Easypaisa accounts. A transfer method appears at checkout once it has an account number.
+3. To add staff, invite them from Authentication → Users, then run this in the SQL editor. Staff see only orders, drafts and abandoned checkouts. Never add staff to `storefront_admins`, which gives full access.
+
+   ```sql
+   insert into public.shop_staff (user_id) values ('COPY-THE-AUTH-USER-UID-HERE');
+   ```
+
+4. For customer login and reminder emails, verify your domain in [Resend](https://resend.com/domains) and set `RESEND_API_KEY` and `EMAIL_FROM` (for example `Swati Handicraft <orders@swatihandicraft.com>`) in `.env`.
+5. In production, set `SITE_URL` to the `https://` address of the shop and `TRUST_PROXY=1` when the host uses a proxy. Run the API on the same domain as the shop, such as `api.swatihandicraft.com`, or browsers will not keep customers signed in.
+
+Each order saves its customer automatically. A returning customer is matched by signed-in account, then email, then phone; two different emails are kept as two customers. Total spending leaves out cancelled and refunded orders. Only admins can open **Customers**.
+
+**Analytics** (admins only) is worked out from the orders each time it is opened and refreshes every 30 seconds. An order counts in the period it was placed, by its current status: total sales leaves out cancelled and refunded orders, and revenue is completed payments minus refunds. Days follow Pakistan time. The conversion rate is the share of visits that ended in an order, counted from the day this version goes live; visits store only a random ID.
+
+**Discounts** (admins only) are always worked out on the server; the browser sends only the code. One code can be used per order. The minimum order is the subtotal before delivery, free delivery above the shipping limit is decided before the code, and Buy X Get Y takes the offer off the cheapest matching products. Each order saves its code and savings, and a cancelled order gives its use back.
+
+`npm test` runs the migrations and the whole order flow on a temporary in-memory database.
+
 ## Import the existing catalog
 
 Use Node.js 22.18 or newer. From `backend/`, run the dry check to validate the catalog and referenced photos and videos without connecting to Supabase.

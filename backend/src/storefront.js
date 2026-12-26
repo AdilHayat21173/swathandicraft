@@ -63,6 +63,13 @@ export function createStorefront(supabase) {
     return { ...release, revision, mediaUrls: await signMedia(paths), mediaLifetime };
   }
 
+  // The published catalog without media links, for pricing orders.
+  async function catalog() {
+    const { published_revision: revision } = await state();
+    if (!revision) throw new RequestError(404, "No storefront content has been published yet.");
+    return dataOrThrow(await supabase.from("storefront_revisions").select("content").eq("id", revision).single()).content;
+  }
+
   async function media() {
     const assets = await registeredMedia();
     const urls = await signMedia(assets.map(({ path }) => path));
@@ -111,5 +118,5 @@ export function createStorefront(supabase) {
     })));
   }
 
-  return { published, draft: async () => adminState(await state()), media, registerMedia, change };
+  return { published, catalog, signMedia, draft: async () => adminState(await state()), media, registerMedia, change };
 }

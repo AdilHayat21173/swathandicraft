@@ -1,0 +1,4 @@
+.admin-discount-picker { display: grid; gap: .5rem; }
+.admin-discount-picker > div { max-height: 15rem; overflow-y: auto; padding: .3rem .8rem; border: 1px solid var(--admin-line); border-radius: .5rem; }
+.admin-discount-picker .admin-note { margin: 0; }
+.admin-discount-summary { display: grid; gap: .25rem; margin: 0; padding-inline-start: 1.1rem; }

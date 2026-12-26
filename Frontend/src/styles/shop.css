@@ -1,0 +1,74 @@
+.shop-checkout, .shop-confirmed, .shop-account, .shop-login, .shop-message { padding-block: clamp(1.5rem, 4vw, 3rem); }
+:is(.shop-checkout, .shop-confirmed, .shop-account, .shop-login, .shop-message) h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+:is(.shop-checkout, .shop-confirmed, .shop-account) h2 { font-size: 1.25rem; }
+.shop-message { display: grid; justify-items: start; gap: .8rem; min-height: 45vh; align-content: center; }
+.shop-message p { margin: 0; }
+.shop-confirmed, .shop-account, .shop-login { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; max-width: 46rem; }
+.shop-login { max-width: 28rem; }
+:is(.shop-confirmed, .shop-account, .shop-login) > .btn { justify-self: start; }
+:is(.shop-confirmed, .shop-account, .shop-login) p { margin: 0; }
+.shop-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin: 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.shop-panel > .btn { justify-self: start; }
+button.btn { min-height: 44px; cursor: pointer; font: 700 .95rem var(--site-font); }
+.btn:disabled { opacity: .55; cursor: default; }
+.shop-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1.2rem; }
+.shop-actions .link-btn { min-height: 44px; padding: 0; }
+.shop-notice { margin: .8rem 0 0; padding: .8rem 1rem; border-inline-start: 4px solid var(--maroon); background: var(--paper); }
+.shop-alert { margin: 0; padding: .7rem .9rem; border: 1px solid var(--maroon); border-radius: 8px; color: var(--maroon); font-size: .93rem; }
+.shop-alert p { margin: 0; }
+.shop-privacy { margin: .7rem 0 0; color: var(--muted); font-size: .86rem; }
+.shop-check { display: flex; align-items: flex-start; gap: .55rem; margin-block-start: .7rem; font-size: .93rem; }
+.shop-check input, .shop-methods input { flex: none; width: 1.15rem; height: 1.15rem; margin: .2rem 0 0; accent-color: var(--maroon); }
+
+.shop-checkout form { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: clamp(1.2rem, 3vw, 2.5rem); margin-block-start: 1.4rem; }
+.shop-checkout__form { display: grid; gap: 1.8rem; min-width: 0; }
+.shop-checkout fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.shop-checkout legend { margin-block-end: .7rem; padding: 0; color: var(--maroon); font-size: 1.25rem; font-weight: 700; }
+.shop-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.shop-field { display: grid; align-content: start; gap: .3rem; min-width: 0; }
+.shop-field--wide { grid-column: 1 / -1; }
+.shop-field label { font-size: .93rem; font-weight: 600; }
+.shop-field small { color: var(--muted); font-weight: 400; }
+.shop-field :is(input, textarea) { width: 100%; min-height: 46px; padding: .6rem .8rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--white); color: var(--ink); font: inherit; }
+.shop-field textarea { resize: vertical; }
+.shop-methods { display: grid; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.shop-methods > div { padding: .85rem 1rem; }
+.shop-methods > div + div { border-top: 1px solid var(--line); }
+.shop-methods > [data-selected=true] { background: var(--paper); }
+.shop-methods label { display: flex; gap: .6rem; font-weight: 600; cursor: pointer; }
+.shop-methods p { margin: .5rem 0 0; color: var(--muted); font-size: .9rem; }
+.shop-account-details dl { display: grid; gap: .3rem; margin: .7rem 0 0; }
+.shop-account-details dl div { display: flex; flex-wrap: wrap; gap: 0 .6rem; }
+.shop-account-details dt { color: var(--muted); }
+.shop-account-details dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+.shop-account-details p { white-space: pre-line; }
+
+.shop-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; position: sticky; top: 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.shop-summary header, .shop-account > header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.shop-summary p { margin: 0; }
+.shop-submit { width: 100%; }
+.shop-lines { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.shop-lines li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: .75rem; font-size: .93rem; }
+.shop-lines img, .shop-lines__blank { width: 56px; height: 56px; border-radius: 6px; background: var(--line); object-fit: cover; }
+.shop-lines div span { display: block; color: var(--muted); font-size: .86rem; }
+.shop-totals { display: grid; gap: .35rem; margin: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+.shop-totals div { display: flex; justify-content: space-between; gap: 1rem; }
+.shop-totals dd { margin: 0; }
+.shop-totals__total { padding-top: .4rem; font-size: 1.12rem; font-weight: 700; }
+
+.shop-orders, .shop-addresses { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.shop-orders details { border: 1px solid var(--line); border-radius: 10px; }
+.shop-orders summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .8rem; padding: .8rem 1rem; cursor: pointer; }
+.shop-orders summary small { display: block; color: var(--muted); }
+.shop-orders details > :not(summary) { margin-inline: 1rem; }
+.shop-orders details > :last-child { margin-block-end: 1rem; }
+.shop-orders .shop-totals { margin-block-start: .8rem; }
+.shop-status { padding: .15rem .6rem; border-radius: 1rem; background: #f3e5e1; color: #720b28; font-size: .85rem; font-weight: 600; }
+.shop-status[data-status=delivered], .shop-status[data-status=shipped] { background: #e6f1e1; color: #285a2e; }
+.shop-status[data-status=cancelled] { background: #edebeb; color: #453e3e; }
+.shop-addresses .shop-panel { gap: .15rem; }
+@media (max-width: 820px) {
+  .shop-checkout form { grid-template-columns: minmax(0, 1fr); }
+  .shop-summary { position: static; }
+}
+@media (max-width: 480px) { .shop-fields { grid-template-columns: minmax(0, 1fr); } }

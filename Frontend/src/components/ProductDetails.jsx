@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "./Icon.jsx";
 import ProductGallery from "./ProductGallery.jsx";
+import { useShop } from "../shop/ShopContext.jsx";
 import { CartIcon, formatPrice, useCart } from "./StoreCart.jsx";
 import "../styles/product-details.css";
 
@@ -23,13 +24,14 @@ export default function ProductDetails({ product, fromListing }) {
   });
   const { addToCart, cartCount, lastAdded, openCart } = useCart();
 
+  const { stockOf } = useShop();
   const colors = product.colors ?? [];
   const color = colors[colorIndex];
-  const sizes = color?.sizes ?? product.sizes ?? [];
+  const sizes = (color?.sizes ?? product.sizes ?? []).map((entry) => ({ ...entry, stock: stockOf(product, color?.name, entry.label) ?? entry.stock }));
   const size = sizes.find((entry) => entry.label === sizeLabel && entry.stock !== 0) ??
     sizes.find((entry) => entry.stock !== 0);
   const options = { color: colors.length > 1 ? color?.name : undefined, size: size?.label };
-  const soldOut = product.inStock === false || (sizes.length > 0 && !size);
+  const soldOut = product.inStock === false || (sizes.length > 0 ? !size : stockOf(product, color?.name) === 0);
   const added = lastAdded?.id === product.id && lastAdded.color === options.color && lastAdded.size === options.size;
   const sizeGuide = product.sizeGuide ?? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Hello, can you share sizing information for ${product.name}?`)}`;
   const availability = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(

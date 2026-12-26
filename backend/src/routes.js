@@ -13,7 +13,7 @@ function requireAdmin(supabase) {
   };
 }
 
-function requireObject(request, response, next) {
+export function requireObject(request, response, next) {
   if (!request.body || typeof request.body !== "object" || Array.isArray(request.body)) {
     throw new RequestError(400, "Send a valid JSON object.");
   }
